@@ -101,7 +101,7 @@ tbody tr:hover{background:var(--wash)}
     <div class="card kpi c3"><div class="lab">수입 중량</div><div class="val" id="k-kg">–</div><div class="d" id="k-kg-d"></div></div>
     <div class="card kpi c3"><div class="lab">평균 단가 (금액 ÷ 중량)</div><div class="val" id="k-up">–</div><div class="d" id="k-up-d"></div></div>
     <div class="card kpi c3"><div class="lab">수입 국가 수</div><div class="val" id="k-n">–</div><div class="d" id="k-n-d"></div></div>
-    <div class="card c12"><h2>월별 수입 추이</h2><p class="hint">얇은 선은 월별 값, 굵은 선은 12개월 이동평균입니다. 아래 막대를 끌어 기간을 바꿀 수 있습니다.</p><div class="chart tall" id="ch-month"></div></div>
+    <div class="card c12"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">월별 수입 추이</h2><span class="seg rangeSeg"></span></div><p class="hint">얇은 선은 월별 값, 굵은 선은 12개월 이동평균입니다. 아래 막대를 끌어 기간을 직접 조정할 수도 있습니다.</p><div class="chart tall" id="ch-month"></div></div>
     <div class="card c6"><h2>연도별 수입</h2><p class="hint" id="h-year"></p><div class="chart" id="ch-year"></div></div>
     <div class="card c6"><h2>성장률 (전년 대비)</h2><p class="hint" id="h-yoy"></p><div class="chart" id="ch-yoy"></div></div>
   </div>
@@ -114,7 +114,7 @@ tbody tr:hover{background:var(--wash)}
     <div class="card c12"><h2>상위 국가 순위 변화</h2><p class="hint" id="h-bump"></p><div class="chart tall" id="ch-bump"></div></div>
     <div class="card c12"><div class="row"><h2 style="margin:0">국가 상세</h2><select id="cSel"></select></div>
       <div class="grid">
-        <div class="c8"><p class="hint">월별 값과 12개월 이동평균</p><div class="chart" id="ch-cmonth"></div></div>
+        <div class="c8"><div class="row" style="justify-content:space-between;margin:0 0 4px"><p class="hint" style="margin:0">월별 값과 12개월 이동평균</p><span class="seg rangeSeg"></span></div><div class="chart" id="ch-cmonth"></div></div>
         <div class="c4"><p class="hint">선택 기간의 종류별 구성</p><div class="chart" id="ch-ckind"></div></div>
       </div></div>
   </div>
@@ -176,7 +176,7 @@ const HS_LIST=KINDS.flatMap(k=>k.codes);
 const KIND_OF={};KINDS.forEach((k,i)=>k.codes.forEach(c=>KIND_OF[c]=i));
 
 let ROWS=[],M=0,L=0,LY=0,LM=0,NAMES={},HSRAW={};
-const S={metric:"usd",period:"r12",sel:new Set(HS_LIST),tab:"ov",country:null,sCountry:"",agg:null};
+const S={metric:"usd",period:"r12",sel:new Set(HS_LIST),tab:"ov",range:36,country:null,sCountry:"",agg:null};
 const charts={};
 
 /* ---------- utils ---------- */
@@ -252,6 +252,15 @@ function draw(id,opt){
   delete opt._ax;c.setOption(opt,true);
 }
 const tipRow=(color,name,val)=>'<div style="display:flex;gap:8px;justify-content:space-between"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+color+';margin-right:6px"></span>'+esc(name)+'</span><b>'+val+"</b></div>";
+const RANGES=[[24,"2년"],[36,"3년"],[60,"5년"],[120,"10년"],[0,"전체"]];
+function rangeStart(first){return S.range?Math.max(first,M-S.range):first}
+function buildRangeSegs(){
+  document.querySelectorAll(".rangeSeg").forEach(seg=>{
+    seg.innerHTML=RANGES.map(([n,l])=>'<button type="button" data-r="'+n+'" aria-pressed="'+(n===S.range)+'">'+l+"</button>").join("");
+    seg.onclick=e=>{const b=e.target.closest("button");if(!b)return;S.range=+b.dataset.r;
+      document.querySelectorAll(".rangeSeg button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===S.range));
+      if(S.tab==="ov")renderOV();else renderCountry()}});
+}
 function rolling(arr,n){const o=new Array(arr.length).fill(null);let s=0;for(let i=0;i<arr.length;i++){s+=arr[i];if(i>=n)s-=arr[i-n];if(i>=n-1)o[i]=s/n}return o}
 
 /* ---------- tab: overview ---------- */
@@ -265,14 +274,14 @@ function renderOV(){
   $("k-n").textContent=n+"개국";$("k-n-d").textContent="전년 같은 기간 "+np+"개국";
 
   const o=baseOpt(),arr=Array.from(t[S.metric]),xs=arr.map((_,i)=>fmtYM(i)),roll=rolling(arr,12);
-  const start=Math.max(0,mi(2015,1));
+  const start=rangeStart(0);
   draw("ch-month",Object.assign(o,{
     legend:Object.assign(o.legend,{data:["월별","12개월 이동평균"]}),
     grid:Object.assign(o.grid,{bottom:64}),
     tooltip:Object.assign(o.tooltip,{formatter:ps=>{const i=ps[0].dataIndex;let h="<b>"+xs[i]+"</b>";ps.forEach(s=>{if(s.value!=null)h+=tipRow(s.color,s.seriesName,fM(s.value))});
       const yo=i>=12&&arr[i-12]>0?arr[i]/arr[i-12]-1:null;return h+'<div style="color:'+css("--muted")+'">전년 같은 달 대비 '+fPct(yo)+"</div>"}}),
     xAxis:ax(o,{type:"category",data:xs,splitLine:{show:false}}),
-    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
+    yAxis:ax(o,{type:"value",scale:true,axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
     dataZoom:[{type:"slider",startValue:start,endValue:M-1,height:18,bottom:8,borderColor:css("--border"),textStyle:{color:css("--muted")}},{type:"inside",startValue:start,endValue:M-1}],
     series:[
       {name:"월별",type:"line",data:arr,showSymbol:false,lineStyle:{width:1},color:css("--q3"),emphasis:{disabled:true}},
@@ -344,12 +353,12 @@ function renderRK(){
 function renderCountry(){
   const c=S.country,a=S.agg.byC.get(c);if(!a)return;
   const arr=Array.from(a[S.metric]),xs=arr.map((_,i)=>fmtYM(i)),roll=rolling(arr,12),o=baseOpt();
-  const first=arr.findIndex(v=>v>0),start=Math.max(first,mi(2015,1));
+  const first=arr.findIndex(v=>v>0),start=rangeStart(Math.max(0,first));
   draw("ch-cmonth",Object.assign(o,{
     legend:Object.assign(o.legend,{data:["월별","12개월 이동평균"]}),grid:Object.assign(o.grid,{bottom:56}),
     tooltip:Object.assign(o.tooltip,{valueFormatter:v=>v==null?"–":fM(v)}),
     xAxis:ax(o,{type:"category",data:xs,splitLine:{show:false}}),
-    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
+    yAxis:ax(o,{type:"value",scale:true,axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
     dataZoom:[{type:"slider",startValue:start,endValue:M-1,height:16,bottom:6,borderColor:css("--border"),textStyle:{color:css("--muted")}},{type:"inside",startValue:start,endValue:M-1}],
     series:[{name:"월별",type:"line",data:arr,showSymbol:false,lineStyle:{width:1},color:css("--q3")},
             {name:"12개월 이동평균",type:"line",data:roll,showSymbol:false,lineStyle:{width:2.5},color:css("--s1")}]}));
@@ -543,7 +552,7 @@ async function init(){
       document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+S.tab));render()});
     $("cSel").onchange=e=>{S.country=e.target.value;renderCountry()};
     $("sSel").onchange=e=>{S.sCountry=e.target.value;renderSS()};
-    buildItemPicker();aggregate();$("loading").remove();render();
+    buildItemPicker();buildRangeSegs();aggregate();$("loading").remove();render();
     window.addEventListener("resize",()=>Object.values(charts).forEach(c=>c.resize()));
     matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>render());
   }catch(err){$("loading").textContent="데이터를 불러오지 못했습니다 ("+err.message+").";}
