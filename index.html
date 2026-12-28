@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>와인 수입 시장 대시보드 · HS 2204</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10); --wash:rgba(11,11,11,.04);
+  --up:#006300; --down:#d03b3b; --accent:#2a78d6;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948;
+  --q1:#cde2fb;--q2:#9ec5f4;--q3:#6da7ec;--q4:#3987e5;--q5:#256abf;--q6:#184f95;--q7:#0d366b;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
+  --up:#0ca30c; --down:#e66767; --accent:#3987e5;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--s7:#9085e9;--s8:#e66767;
+  --q1:#104281;--q2:#184f95;--q3:#1c5cab;--q4:#256abf;--q5:#3987e5;--q6:#6da7ec;--q7:#b7d3f6;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
+header{padding:20px 24px 0;max-width:1280px;margin:0 auto}
+h1{font-size:20px;margin:0 0 2px;font-weight:650}
+.sub{color:var(--ink2);font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--border)}
+.bar-in{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.ctl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
+select,button,.seg button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+details.pick{position:relative}
+details.pick summary{list-style:none;cursor:pointer;border:1px solid var(--border);border-radius:8px;padding:5px 10px;background:var(--surface);color:var(--ink)}
+details.pick summary::-webkit-details-marker{display:none}
+.pop{position:absolute;top:110%;left:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.12);width:330px;z-index:10}
+.pop label{display:flex;gap:6px;align-items:baseline;padding:2px 0;color:var(--ink);font-size:13px}
+.pop .grp{font-weight:600;margin-top:6px}
+.pop .code{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.pop .acts{display:flex;gap:6px;margin-top:8px}
+nav.tabs{max-width:1280px;margin:0 auto;padding:12px 24px 0;display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{border:0;background:transparent;color:var(--ink2);padding:8px 12px;border-radius:8px}
+nav.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
+main{max-width:1280px;margin:0 auto;padding:12px 24px 40px}
+section.tab{display:none}section.tab.on{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@media (max-width:900px){.c8,.c6,.c4{grid-column:span 12}.c3{grid-column:span 6}}
+.card h2{font-size:14px;margin:0 0 2px;font-weight:600}
+.card .hint{font-size:12px;color:var(--muted);margin:0 0 8px}
+.kpi .lab{font-size:12px;color:var(--ink2)}
+.kpi .val{font-size:26px;font-weight:650;letter-spacing:-.01em;margin:2px 0}
+.kpi .d{font-size:12px;color:var(--ink2)}
+.up{color:var(--up)}.down{color:var(--down)}
+.chart{width:100%;height:320px}.chart.tall{height:420px}.chart.short{height:260px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th{color:var(--ink2);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--surface)}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+td{font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--wash)}
+.scroll{max-height:520px;overflow:auto}
+.rk{display:inline-block;min-width:34px;font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--border);color:var(--ink2)}
+.notes{font-size:12px;color:var(--muted);line-height:1.7}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#loading{padding:60px;text-align:center;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>와인 수입 시장 대시보드</h1>
+  <div class="sub">HS 2204 포도주 · 관세청 품목별 국가별 수출입실적 · <span id="metaLine">불러오는 중…</span></div>
+</header>
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="ov" aria-selected="true">① 시장 개요</button>
+  <button role="tab" data-t="rk">② 국가별 순위</button>
+  <button role="tab" data-t="pr">③ 단가 분석</button>
+  <button role="tab" data-t="kd">④ 종류별 구성</button>
+  <button role="tab" data-t="op">⑤ 기회 국가</button>
+  <button role="tab" data-t="ss">⑥ 계절성</button>
+</nav>
+<div class="bar"><div class="bar-in">
+  <div class="ctl">기간 <select id="period"></select></div>
+  <div class="ctl">기준 <span class="seg" id="metric"><button data-m="usd" aria-pressed="true">금액</button><button data-m="kg" aria-pressed="false">중량</button></span></div>
+  <div class="ctl">품목 <details class="pick" id="itemPick"><summary id="itemSum">전체 (11개)</summary><div class="pop" id="itemPop"></div></details></div>
+  <div class="ctl" style="margin-left:auto;font-size:12px" id="cmpLine"></div>
+</div></div>
+<main>
+<div id="loading">데이터 불러오는 중…</div>
+
+<section class="tab on" id="t-ov">
+  <div class="grid">
+    <div class="card kpi c3"><div class="lab">수입 금액</div><div class="val" id="k-usd">–</div><div class="d" id="k-usd-d"></div></div>
+    <div class="card kpi c3"><div class="lab">수입 중량</div><div class="val" id="k-kg">–</div><div class="d" id="k-kg-d"></div></div>
+    <div class="card kpi c3"><div class="lab">평균 단가 (금액 ÷ 중량)</div><div class="val" id="k-up">–</div><div class="d" id="k-up-d"></div></div>
+    <div class="card kpi c3"><div class="lab">수입 국가 수</div><div class="val" id="k-n">–</div><div class="d" id="k-n-d"></div></div>
+    <div class="card c12"><h2>월별 수입 추이</h2><p class="hint">얇은 선은 월별 값, 굵은 선은 12개월 이동평균입니다. 아래 막대를 끌어 기간을 바꿀 수 있습니다.</p><div class="chart tall" id="ch-month"></div></div>
+    <div class="card c6"><h2>연도별 수입</h2><p class="hint" id="h-year"></p><div class="chart" id="ch-year"></div></div>
+    <div class="card c6"><h2>성장률 (전년 대비)</h2><p class="hint" id="h-yoy"></p><div class="chart" id="ch-yoy"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="t-rk">
+  <div class="grid">
+    <div class="card c12"><h2>국가별 순위</h2><p class="hint">비교 기간은 바로 1년 전 같은 기간입니다. 순위 화살표는 그 기간 대비 순위 변화입니다.</p>
+      <div class="scroll"><table id="tb-rank"></table></div></div>
+    <div class="card c12"><h2>상위 국가 순위 변화</h2><p class="hint" id="h-bump"></p><div class="chart tall" id="ch-bump"></div></div>
+    <div class="card c12"><div class="row"><h2 style="margin:0">국가 상세</h2><select id="cSel"></select></div>
+      <div class="grid">
+        <div class="c8"><p class="hint">월별 값과 12개월 이동평균</p><div class="chart" id="ch-cmonth"></div></div>
+        <div class="c4"><p class="hint">선택 기간의 종류별 구성</p><div class="chart" id="ch-ckind"></div></div>
+      </div></div>
+  </div>
+</section>
+
+<section class="tab" id="t-pr">
+  <div class="grid">
+    <div class="card c12"><h2>연도별 평균 단가 ($/kg)</h2><p class="hint">시장 전체(검은 점선)와 선택 기간 금액 기준 상위 5개국입니다. 단가가 오르는데 중량이 줄면 고급화, 둘 다 줄면 시장 위축으로 읽을 수 있습니다.</p><div class="chart tall" id="ch-uptrend"></div></div>
+    <div class="card c6"><h2>국가별 단가 비교</h2><p class="hint">선택 기간 금액 상위 20개국입니다. 세로 점선은 시장 평균입니다.</p><div class="chart tall" id="ch-upc"></div></div>
+    <div class="card c6"><h2>물량과 단가의 변화</h2><p class="hint">비교 기간 대비 중량 증감(가로)과 단가 증감(세로)입니다. 오른쪽 위는 물량과 단가가 함께 성장한 나라입니다.</p><div class="chart tall" id="ch-upq"></div></div>
+  </div>
+</section>
+
+<section class="tab" id="t-kd">
+  <div class="grid">
+    <div class="card c12"><h2>연도별 종류 구성</h2><p class="hint">품목 필터에서 고른 품목만 반영됩니다.</p><div class="chart tall" id="ch-kind"></div></div>
+    <div class="card c12"><h2>10단위 세부 품목</h2><p class="hint">선택 기간 기준입니다.</p><div class="scroll"><table id="tb-hs"></table></div></div>
+    <div class="card c12"><h2>국가별 종류 비중</h2><p class="hint">각 나라 수입액 가운데 종류별 비중입니다. 선택 기간 상위 15개국이며, 색이 진할수록 비중이 큽니다.</p><div class="scroll"><table id="tb-mix"></table></div></div>
+  </div>
+</section>
+
+<section class="tab" id="t-op">
+  <div class="grid">
+    <div class="card c12"><h2>점유율과 3년 성장률</h2><p class="hint" id="h-opp"></p><div class="chart tall" id="ch-opp"></div></div>
+    <div class="card c6"><h2>빠르게 크는 나라</h2><p class="hint">3년 연평균 성장률(CAGR) 순입니다. 규모가 작은 나라는 뺐습니다.</p><div class="scroll"><table id="tb-fast"></table></div></div>
+    <div class="card c6"><h2>최근 달 급변 신호</h2><p class="hint" id="h-alert"></p><div class="scroll"><table id="tb-alert"></table></div></div>
+  </div>
+</section>
+
+<section class="tab" id="t-ss">
+  <div class="grid">
+    <div class="card c12"><div class="row"><h2 style="margin:0">월 × 연도 히트맵</h2><select id="sSel"></select></div><p class="hint">색이 진할수록 그 달 수입이 많습니다. 연말 성수기를 앞두고 몇 월에 물량이 몰리는지 볼 수 있습니다.</p><div class="chart tall" id="ch-heat"></div></div>
+    <div class="card c12"><h2>월별 평균 비중</h2><p class="hint">최근 5개 완결 연도에서 연간 합계 가운데 각 달이 차지한 평균 비중입니다.</p><div class="chart short" id="ch-season"></div></div>
+  </div>
+</section>
+
+<div class="notes" style="margin-top:20px">
+  <b>데이터 안내</b> · 출처: 관세청 품목별 국가별 수출입실적(공공데이터포털). 수입 금액은 CIF 과세가격(USD), 중량은 순중량(kg)입니다.
+  국가는 원산지 기준입니다. 최근 몇 달 수치는 잠정치라 매월 15일 무렵 수정될 수 있고, 자동 수집 때 다시 받아 반영합니다.
+  단가($/kg)는 금액을 중량으로 나눈 값이라 추세 비교용으로 보세요.
+</div>
+</main>
+
+<script>
+"use strict";
+const KINDS=[
+  {id:"spk",name:"스파클링",codes:["2204100000"]},
+  {id:"red",name:"레드 (2L 이하)",codes:["2204211000"]},
+  {id:"wht",name:"화이트 (2L 이하)",codes:["2204212000"]},
+  {id:"oth",name:"기타 (2L 이하)",codes:["2204219000"]},
+  {id:"mid",name:"2~10L 용기",codes:["2204221000","2204222000","2204229000"]},
+  {id:"blk",name:"벌크 (10L 초과)",codes:["2204291000","2204292000","2204299000"]},
+  {id:"mst",name:"포도즙 (머스트)",codes:["2204300000"]},
+];
+const HSNAME={"2204100000":"스파클링 와인","2204211000":"레드 · 2L 이하","2204212000":"화이트 · 2L 이하","2204219000":"기타 · 2L 이하",
+  "2204221000":"레드 · 2~10L","2204222000":"화이트 · 2~10L","2204229000":"기타 · 2~10L",
+  "2204291000":"레드 · 10L 초과","2204292000":"화이트 · 10L 초과","2204299000":"기타 · 10L 초과","2204300000":"포도즙(머스트)"};
+const HS_LIST=KINDS.flatMap(k=>k.codes);
+const KIND_OF={};KINDS.forEach((k,i)=>k.codes.forEach(c=>KIND_OF[c]=i));
+
+let ROWS=[],M=0,L=0,LY=0,LM=0,NAMES={},HSRAW={};
+const S={metric:"usd",period:"r12",sel:new Set(HS_LIST),tab:"ov",country:null,sCountry:"",agg:null};
+const charts={};
+
+/* ---------- utils ---------- */
+const $=id=>document.getElementById(id);
+const mi=(y,m)=>(y-2000)*12+(m-1);
+const ymOf=i=>[2000+Math.floor(i/12),i%12+1];
+const fmtYM=i=>{const[y,m]=ymOf(i);return y+"."+String(m).padStart(2,"0")};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SERIES=()=>[1,2,3,4,5,6,7,8].map(i=>css("--s"+i));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fUSD(v){const a=Math.abs(v);if(a>=1e9)return"$"+(v/1e9).toFixed(2)+"B";if(a>=1e6)return"$"+(v/1e6).toFixed(a>=1e8?0:1)+"M";if(a>=1e3)return"$"+(v/1e3).toFixed(0)+"K";return"$"+Math.round(v)}
+function fKG(v){const t=v/1000;if(Math.abs(t)>=1)return Math.round(t).toLocaleString("ko-KR")+"톤";return Math.round(v).toLocaleString("ko-KR")+"kg"}
+const fM=v=>S.metric==="usd"?fUSD(v):fKG(v);
+const fUP=v=>isFinite(v)&&v>0?"$"+v.toFixed(2)+"/kg":"–";
+function fPct(v,digits=1){if(v==null||!isFinite(v))return"–";return(v>0?"+":"")+(v*100).toFixed(digits)+"%"}
+function dHtml(v,label){if(v==null||!isFinite(v))return'<span>'+(label||"")+' 비교 불가</span>';const c=v>0?"up":v<0?"down":"";const ar=v>0?"▲":v<0?"▼":"–";return'<span class="'+c+'">'+ar+" "+fPct(v).replace(/^[+-]/,"")+"</span> "+(label||"")}
+const growth=(a,b)=>b>0?a/b-1:null;
+function sum(arr,s,e){let t=0;for(let i=Math.max(0,s);i<=Math.min(e,M-1);i++)t+=arr[i];return t}
+
+function parseCSV(text){
+  const out=[];let i=0,f="",row=[],q=false;
+  for(;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}
+    else if(c==="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!=="\r")f+=c}
+  if(f||row.length){row.push(f);out.push(row)}
+  return out;
+}
+
+/* ---------- data ---------- */
+function aggregate(){
+  const byC=new Map(),tot={usd:new Float64Array(M),kg:new Float64Array(M)};
+  for(const r of ROWS){if(!S.sel.has(r.h))continue;
+    let a=byC.get(r.c);if(!a){a={usd:new Float64Array(M),kg:new Float64Array(M)};byC.set(r.c,a)}
+    a.usd[r.m]+=r.usd;a.kg[r.m]+=r.kg;tot.usd[r.m]+=r.usd;tot.kg[r.m]+=r.kg}
+  S.agg={byC,tot};
+}
+function periods(){
+  const o=[{id:"r12",label:"최근 12개월 ("+fmtYM(L-11)+"~"+fmtYM(L)+")",s:L-11,e:L}];
+  if(LM<12)o.push({id:"ytd",label:LY+"년 누적 (1~"+LM+"월)",s:mi(LY,1),e:L});
+  for(let y=LM===12?LY:LY-1;y>=2001;y--)o.push({id:"y"+y,label:y+"년",s:mi(y,1),e:mi(y,12)});
+  return o;
+}
+const P=()=>periods().find(p=>p.id===S.period);
+function countryTable(p){
+  const out=[];
+  for(const[c,a]of S.agg.byC){
+    const cur={usd:sum(a.usd,p.s,p.e),kg:sum(a.kg,p.s,p.e)},prv={usd:sum(a.usd,p.s-12,p.e-12),kg:sum(a.kg,p.s-12,p.e-12)};
+    if(cur.usd+cur.kg+prv.usd+prv.kg===0)continue;
+    out.push({c,name:NAMES[c]||c,cur,prv});
+  }
+  return out;
+}
+function yearsRange(){const ys=[];for(let y=2000;y<=LY;y++)ys.push(y);return ys}
+const yLabel=y=>y===LY&&LM<12?y+" (1~"+LM+"월)":String(y);
+
+/* ---------- chart helpers ---------- */
+function baseOpt(){
+  const ink2=css("--ink2"),muted=css("--muted"),grid=css("--grid"),axis=css("--axis");
+  return{
+    textStyle:{fontFamily:'system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif',color:ink2},
+    animationDuration:300,
+    grid:{left:56,right:24,top:28,bottom:36,containLabel:false},
+    tooltip:{trigger:"axis",backgroundColor:css("--surface"),borderColor:css("--border"),textStyle:{color:css("--ink"),fontSize:12},
+      axisPointer:{type:"line",lineStyle:{color:axis}},confine:true},
+    legend:{top:0,left:0,itemWidth:14,itemHeight:3,icon:"roundRect",textStyle:{color:ink2,fontSize:12}},
+    _ax:{axisLine:{lineStyle:{color:axis}},axisTick:{show:false},axisLabel:{color:muted,fontSize:11},splitLine:{lineStyle:{color:grid}}}
+  };
+}
+function ax(o,extra){return Object.assign({},o._ax,extra||{})}
+function draw(id,opt){
+  let c=charts[id];if(!c){c=echarts.init($(id),null,{renderer:"svg"});charts[id]=c}
+  delete opt._ax;c.setOption(opt,true);
+}
+const tipRow=(color,name,val)=>'<div style="display:flex;gap:8px;justify-content:space-between"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+color+';margin-right:6px"></span>'+esc(name)+'</span><b>'+val+"</b></div>";
+function rolling(arr,n){const o=new Array(arr.length).fill(null);let s=0;for(let i=0;i<arr.length;i++){s+=arr[i];if(i>=n)s-=arr[i-n];if(i>=n-1)o[i]=s/n}return o}
+
+/* ---------- tab: overview ---------- */
+function renderOV(){
+  const p=P(),t=S.agg.tot;
+  const cu=sum(t.usd,p.s,p.e),pu=sum(t.usd,p.s-12,p.e-12),ck=sum(t.kg,p.s,p.e),pk=sum(t.kg,p.s-12,p.e-12);
+  $("k-usd").textContent=fUSD(cu);$("k-usd-d").innerHTML=dHtml(growth(cu,pu),"전년 같은 기간 대비");
+  $("k-kg").textContent=fKG(ck);$("k-kg-d").innerHTML=dHtml(growth(ck,pk),"전년 같은 기간 대비");
+  $("k-up").textContent=fUP(cu/ck);$("k-up-d").innerHTML=dHtml(growth(cu/ck,pk>0?pu/pk:0),"전년 같은 기간 대비");
+  const ct=countryTable(p),n=ct.filter(r=>r.cur.usd>0).length,np=ct.filter(r=>r.prv.usd>0).length;
+  $("k-n").textContent=n+"개국";$("k-n-d").textContent="전년 같은 기간 "+np+"개국";
+
+  const o=baseOpt(),arr=Array.from(t[S.metric]),xs=arr.map((_,i)=>fmtYM(i)),roll=rolling(arr,12);
+  const start=Math.max(0,mi(2015,1));
+  draw("ch-month",Object.assign(o,{
+    legend:Object.assign(o.legend,{data:["월별","12개월 이동평균"]}),
+    grid:Object.assign(o.grid,{bottom:64}),
+    tooltip:Object.assign(o.tooltip,{formatter:ps=>{const i=ps[0].dataIndex;let h="<b>"+xs[i]+"</b>";ps.forEach(s=>{if(s.value!=null)h+=tipRow(s.color,s.seriesName,fM(s.value))});
+      const yo=i>=12&&arr[i-12]>0?arr[i]/arr[i-12]-1:null;return h+'<div style="color:'+css("--muted")+'">전년 같은 달 대비 '+fPct(yo)+"</div>"}}),
+    xAxis:ax(o,{type:"category",data:xs,splitLine:{show:false}}),
+    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
+    dataZoom:[{type:"slider",startValue:start,endValue:M-1,height:18,bottom:8,borderColor:css("--border"),textStyle:{color:css("--muted")}},{type:"inside",startValue:start,endValue:M-1}],
+    series:[
+      {name:"월별",type:"line",data:arr,showSymbol:false,lineStyle:{width:1},color:css("--q3"),emphasis:{disabled:true}},
+      {name:"12개월 이동평균",type:"line",data:roll,showSymbol:false,lineStyle:{width:2.5},color:css("--s1"),emphasis:{disabled:true}},
+    ]}));
+
+  // yearly
+  const ys=yearsRange(),yv=ys.map(y=>sum(t[S.metric],mi(y,1),mi(y,12)));
+  const o2=baseOpt();
+  $("h-year").textContent=LM<12?LY+"년은 1~"+LM+"월 누적이라 흐리게 표시했습니다.":"";
+  draw("ch-year",Object.assign(o2,{legend:{show:false},
+    tooltip:Object.assign(o2.tooltip,{formatter:ps=>{const i=ps[0].dataIndex;return"<b>"+yLabel(ys[i])+"</b>"+tipRow(css("--s1"),S.metric==="usd"?"수입 금액":"수입 중량",fM(yv[i]))}}),
+    xAxis:ax(o2,{type:"category",data:ys.map(String),splitLine:{show:false}}),
+    yAxis:ax(o2,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
+    series:[{type:"bar",data:yv.map((v,i)=>({value:v,itemStyle:{color:css("--s1"),opacity:ys[i]===LY&&LM<12?.45:1,borderRadius:[4,4,0,0]}})),barCategoryGap:"30%"}]}));
+
+  // YoY (same months basis for partial year)
+  const yo=ys.map(y=>{if(y===2000)return null;const e=y===LY?LM:12;return growth(sum(t[S.metric],mi(y,1),mi(y,e)),sum(t[S.metric],mi(y-1,1),mi(y-1,e)))});
+  $("h-yoy").textContent=(S.metric==="usd"?"금액":"중량")+" 기준입니다."+(LM<12?" "+LY+"년은 1~"+LM+"월을 전년 같은 기간과 비교했습니다.":"");
+  const o3=baseOpt(),pos=css("--s1"),neg=css("--s8");
+  draw("ch-yoy",Object.assign(o3,{legend:{show:false},
+    tooltip:Object.assign(o3.tooltip,{formatter:ps=>{const i=ps[0].dataIndex;return"<b>"+yLabel(ys[i])+"</b>"+tipRow(yo[i]>=0?pos:neg,"전년 대비",fPct(yo[i]))}}),
+    xAxis:ax(o3,{type:"category",data:ys.map(String),splitLine:{show:false}}),
+    yAxis:ax(o3,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
+    series:[{type:"bar",data:yo.map(v=>v==null?null:{value:v,itemStyle:{color:v>=0?pos:neg,borderRadius:v>=0?[4,4,0,0]:[0,0,4,4]}}),barCategoryGap:"30%"}]}));
+}
+
+/* ---------- tab: ranking ---------- */
+function rankOf(list,key){const s=[...list].sort((a,b)=>b[key]-a[key]);const r={};s.forEach((x,i)=>{if(x[key]>0)r[x.c]=i+1});return r}
+function renderRK(){
+  const p=P(),m=S.metric,ct=countryTable(p);
+  const cur=ct.map(r=>({c:r.c,v:r.cur[m]})),prv=ct.map(r=>({c:r.c,v:r.prv[m]}));
+  const rc=rankOf(cur,"v"),rp=rankOf(prv,"v");
+  const tot=ct.reduce((s,r)=>s+r.cur[m],0);
+  const rows=ct.filter(r=>r.cur[m]>0).sort((a,b)=>b.cur[m]-a.cur[m]);
+  let h='<thead><tr><th class="l">순위</th><th class="l">국가</th><th>수입 금액</th><th>금액 증감</th><th>중량</th><th>중량 증감</th><th>점유율</th><th>단가</th><th>단가 증감</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    const a=rc[r.c],b=rp[r.c];let mv='<span class="tag">신규</span>';
+    if(b){const d=b-a;mv=d>0?'<span class="up">▲'+d+"</span>":d<0?'<span class="down">▼'+(-d)+"</span>":'<span style="color:var(--muted)">–</span>'}
+    const share=tot>0?r.cur[m]/tot:0;
+    const gu=growth(r.cur.usd,r.prv.usd),gk=growth(r.cur.kg,r.prv.kg),up=r.cur.kg>0?r.cur.usd/r.cur.kg:0,upp=r.prv.kg>0?r.prv.usd/r.prv.kg:0;
+    const cl=v=>v==null?"":v>0?"up":v<0?"down":"";
+    h+='<tr><td><span class="rk">'+a+"</span>"+mv+'</td><td class="l">'+esc(r.name)+"</td><td>"+fUSD(r.cur.usd)+'</td><td class="'+cl(gu)+'">'+fPct(gu)+"</td><td>"+fKG(r.cur.kg)+'</td><td class="'+cl(gk)+'">'+fPct(gk)+"</td><td>"+(share*100).toFixed(1)+"%</td><td>"+fUP(up)+'</td><td class="'+cl(growth(up,upp))+'">'+fPct(growth(up,upp))+"</td></tr>";
+  });
+  $("tb-rank").innerHTML=h+"</tbody>";
+
+  // bump: top 8 by current period, yearly ranks
+  const top=rows.slice(0,8).map(r=>r.c),y0=Math.max(2000,LY-15),ys=[];for(let y=y0;y<=LY;y++)ys.push(y);
+  const ranks={};top.forEach(c=>ranks[c]=[]);
+  ys.forEach(y=>{const e=y===LY?L:mi(y,12),list=[];for(const[c,a]of S.agg.byC)list.push({c,v:sum(a[m],mi(y,1),e)});const r=rankOf(list,"v");top.forEach(c=>ranks[c].push(r[c]||null))});
+  const maxR=Math.min(25,Math.max(10,...top.flatMap(c=>ranks[c].filter(Boolean))));
+  $("h-bump").textContent="선택 기간 상위 8개국의 연도별 순위("+(m==="usd"?"금액":"중량")+" 기준)입니다."+(LM<12?" "+LY+"년은 1~"+LM+"월 누적입니다.":"");
+  const o=baseOpt(),col=SERIES();
+  draw("ch-bump",Object.assign(o,{
+    grid:Object.assign(o.grid,{right:110,left:36}),
+    legend:Object.assign(o.legend,{data:top.map(c=>NAMES[c])}),
+    tooltip:Object.assign(o.tooltip,{formatter:ps=>{let h="<b>"+yLabel(ys[ps[0].dataIndex])+"</b>";[...ps].sort((a,b)=>(a.value||99)-(b.value||99)).forEach(s=>h+=tipRow(s.color,s.seriesName,s.value?s.value+"위":"–"));return h}}),
+    xAxis:ax(o,{type:"category",data:ys.map(String),boundaryGap:false,splitLine:{show:false}}),
+    yAxis:ax(o,{type:"value",inverse:true,min:1,max:maxR,interval:1,axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>v+"위"}}),
+    series:top.map((c,i)=>({name:NAMES[c],type:"line",data:ranks[c],color:col[i],lineStyle:{width:2},symbol:"circle",symbolSize:8,itemStyle:{borderColor:css("--surface"),borderWidth:2},connectNulls:false,
+      endLabel:{show:true,formatter:NAMES[c],color:css("--ink2"),fontSize:12},emphasis:{focus:"series"}}))}));
+
+  // country select
+  const sel=$("cSel"),prev=S.country&&S.agg.byC.has(S.country)?S.country:rows[0]&&rows[0].c;
+  sel.innerHTML=rows.map(r=>'<option value="'+esc(r.c)+'">'+esc(r.name)+"</option>").join("");
+  if(prev&&rows.some(r=>r.c===prev))sel.value=prev;S.country=sel.value;
+  renderCountry();
+}
+function renderCountry(){
+  const c=S.country,a=S.agg.byC.get(c);if(!a)return;
+  const arr=Array.from(a[S.metric]),xs=arr.map((_,i)=>fmtYM(i)),roll=rolling(arr,12),o=baseOpt();
+  const first=arr.findIndex(v=>v>0),start=Math.max(first,mi(2015,1));
+  draw("ch-cmonth",Object.assign(o,{
+    legend:Object.assign(o.legend,{data:["월별","12개월 이동평균"]}),grid:Object.assign(o.grid,{bottom:56}),
+    tooltip:Object.assign(o.tooltip,{valueFormatter:v=>v==null?"–":fM(v)}),
+    xAxis:ax(o,{type:"category",data:xs,splitLine:{show:false}}),
+    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
+    dataZoom:[{type:"slider",startValue:start,endValue:M-1,height:16,bottom:6,borderColor:css("--border"),textStyle:{color:css("--muted")}},{type:"inside",startValue:start,endValue:M-1}],
+    series:[{name:"월별",type:"line",data:arr,showSymbol:false,lineStyle:{width:1},color:css("--q3")},
+            {name:"12개월 이동평균",type:"line",data:roll,showSymbol:false,lineStyle:{width:2.5},color:css("--s1")}]}));
+  const p=P(),kv=KINDS.map(()=>0);
+  for(const r of ROWS){if(r.c!==c||!S.sel.has(r.h)||r.m<p.s||r.m>p.e)continue;kv[KIND_OF[r.h]]+=r[S.metric]}
+  const tot=kv.reduce((s,v)=>s+v,0),idx=KINDS.map((_,i)=>i).filter(i=>kv[i]>0).reverse();
+  const o2=baseOpt(),col=SERIES();
+  draw("ch-ckind",Object.assign(o2,{legend:{show:false},grid:{left:110,right:60,top:8,bottom:24},
+    tooltip:Object.assign(o2.tooltip,{trigger:"item",formatter:s=>esc(s.name)+"<br><b>"+fM(s.value)+"</b> ("+(tot?(s.value/tot*100).toFixed(1):0)+"%)"}),
+    xAxis:ax(o2,{type:"value",axisLabel:{show:false}}),
+    yAxis:ax(o2,{type:"category",data:idx.map(i=>KINDS[i].name),splitLine:{show:false},axisLabel:{color:css("--ink2"),fontSize:12}}),
+    series:[{type:"bar",data:idx.map(i=>({value:kv[i],itemStyle:{color:col[i],borderRadius:[0,4,4,0]}})),barWidth:"60%",
+      label:{show:true,position:"right",color:css("--ink2"),fontSize:11,formatter:s=>(tot?(s.value/tot*100).toFixed(0):0)+"%"}}]}));
+}
+
+/* ---------- tab: unit price ---------- */
+function renderPR(){
+  const p=P(),ct=countryTable(p).filter(r=>r.cur.usd>0).sort((a,b)=>b.cur.usd-a.cur.usd);
+  const ys=[];for(let y=Math.max(2000,LY-15);y<=LY;y++)ys.push(y);
+  const upY=(a,y)=>{const e=y===LY?L:mi(y,12),u=sum(a.usd,mi(y,1),e),k=sum(a.kg,mi(y,1),e);return k>0?u/k:null};
+  const top=ct.slice(0,5),col=SERIES(),o=baseOpt();
+  const series=[{name:"시장 전체",type:"line",data:ys.map(y=>upY(S.agg.tot,y)),color:css("--ink"),lineStyle:{width:2,type:"dashed"},showSymbol:false,endLabel:{show:true,formatter:"시장 전체",color:css("--ink2"),fontSize:12}}]
+    .concat(top.map((r,i)=>({name:r.name,type:"line",data:ys.map(y=>upY(S.agg.byC.get(r.c),y)),color:col[i],lineStyle:{width:2},showSymbol:false,endLabel:{show:true,formatter:r.name,color:css("--ink2"),fontSize:12},emphasis:{focus:"series"}})));
+  draw("ch-uptrend",Object.assign(o,{grid:Object.assign(o.grid,{right:100}),legend:Object.assign(o.legend,{data:series.map(s=>s.name)}),
+    tooltip:Object.assign(o.tooltip,{formatter:ps=>{let h="<b>"+yLabel(ys[ps[0].dataIndex])+"</b>";[...ps].sort((a,b)=>(b.value||0)-(a.value||0)).forEach(s=>h+=tipRow(s.color,s.seriesName,fUP(s.value)));return h}}),
+    xAxis:ax(o,{type:"category",data:ys.map(String),boundaryGap:false,splitLine:{show:false}}),
+    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>"$"+v}}),series}));
+
+  const t20=ct.slice(0,20).map(r=>({name:r.name,up:r.cur.usd/r.cur.kg,usd:r.cur.usd,kg:r.cur.kg})).filter(r=>isFinite(r.up)).sort((a,b)=>a.up-b.up);
+  const mk=sum(S.agg.tot.kg,p.s,p.e),mAvg=mk>0?sum(S.agg.tot.usd,p.s,p.e)/mk:0,o2=baseOpt();
+  draw("ch-upc",Object.assign(o2,{legend:{show:false},grid:{left:90,right:70,top:10,bottom:24},
+    tooltip:Object.assign(o2.tooltip,{trigger:"item",formatter:s=>{const r=t20[s.dataIndex];return"<b>"+esc(r.name)+"</b>"+tipRow(css("--s1"),"단가",fUP(r.up))+tipRow(css("--q3"),"금액",fUSD(r.usd))+tipRow(css("--q3"),"중량",fKG(r.kg))}}),
+    xAxis:ax(o2,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>"$"+v}}),
+    yAxis:ax(o2,{type:"category",data:t20.map(r=>r.name),splitLine:{show:false},axisLabel:{color:css("--ink2"),fontSize:12}}),
+    series:[{type:"bar",data:t20.map(r=>r.up),barWidth:"60%",itemStyle:{color:css("--s1"),borderRadius:[0,4,4,0]},
+      label:{show:true,position:"right",color:css("--ink2"),fontSize:11,formatter:s=>"$"+s.value.toFixed(1)},
+      markLine:{symbol:"none",silent:true,data:[{xAxis:mAvg}],lineStyle:{color:css("--ink"),type:"dashed",width:1},label:{formatter:"평균 $"+mAvg.toFixed(1),color:css("--ink2"),fontSize:11}}}]}));
+
+  const q=ct.slice(0,25).filter(r=>r.prv.kg>0&&r.cur.kg>0).map(r=>{const gk=growth(r.cur.kg,r.prv.kg),gu=growth(r.cur.usd/r.cur.kg,r.prv.usd/r.prv.kg);return{name:r.name,gk,gu,usd:r.cur.usd}});
+  const clip=v=>Math.max(-1,Math.min(1.5,v)),maxU=Math.max(...q.map(r=>r.usd),1),o3=baseOpt();
+  draw("ch-upq",Object.assign(o3,{legend:{show:false},grid:{left:56,right:24,top:16,bottom:40},
+    tooltip:Object.assign(o3.tooltip,{trigger:"item",formatter:s=>{const r=q[s.dataIndex];return"<b>"+esc(r.name)+"</b>"+tipRow(css("--s1"),"중량 증감",fPct(r.gk))+tipRow(css("--s1"),"단가 증감",fPct(r.gu))+tipRow(css("--q3"),"수입 금액",fUSD(r.usd))}}),
+    xAxis:ax(o3,{type:"value",name:"중량 증감",nameLocation:"middle",nameGap:24,nameTextStyle:{color:css("--muted")},axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
+    yAxis:ax(o3,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
+    series:[{type:"scatter",data:q.map(r=>[clip(r.gk),clip(r.gu)]),symbolSize:(_,s)=>8+22*Math.sqrt(q[s.dataIndex].usd/maxU),
+      itemStyle:{color:css("--s1"),opacity:.75,borderColor:css("--surface"),borderWidth:2},
+      label:{show:true,position:"right",formatter:s=>q[s.dataIndex].name,color:css("--ink2"),fontSize:11},labelLayout:{hideOverlap:true},
+      markLine:{symbol:"none",silent:true,lineStyle:{color:css("--axis"),type:"solid"},label:{show:false},data:[{xAxis:0},{yAxis:0}]}}]}));
+}
+
+/* ---------- tab: kinds ---------- */
+function renderKD(){
+  const m=S.metric,p=P(),ys=yearsRange(),kind=KINDS.map(()=>ys.map(()=>0));
+  const hs={},mix=new Map();
+  HS_LIST.forEach(h=>hs[h]={cur:{usd:0,kg:0},prv:{usd:0,kg:0},byC:{}});
+  for(const r of ROWS){if(!S.sel.has(r.h))continue;const[y]=ymOf(r.m);kind[KIND_OF[r.h]][y-2000]+=r[m];
+    if(r.m>=p.s&&r.m<=p.e){const x=hs[r.h];x.cur.usd+=r.usd;x.cur.kg+=r.kg;x.byC[r.c]=(x.byC[r.c]||0)+r[m];
+      let mm=mix.get(r.c);if(!mm){mm=KINDS.map(()=>0);mix.set(r.c,mm)}mm[KIND_OF[r.h]]+=r[m]}
+    else if(r.m>=p.s-12&&r.m<=p.e-12){const x=hs[r.h];x.prv.usd+=r.usd;x.prv.kg+=r.kg}}
+  const col=SERIES(),o=baseOpt(),ytot=ys.map((_,j)=>kind.reduce((s,k)=>s+k[j],0));
+  draw("ch-kind",Object.assign(o,{legend:Object.assign(o.legend,{data:KINDS.map(k=>k.name)}),grid:Object.assign(o.grid,{top:48}),
+    tooltip:Object.assign(o.tooltip,{axisPointer:{type:"shadow"},formatter:ps=>{const j=ps[0].dataIndex;let h="<b>"+yLabel(ys[j])+"</b> · "+fM(ytot[j]);[...ps].reverse().forEach(s=>{if(s.value>0)h+=tipRow(s.color,s.seriesName,fM(s.value)+" ("+(s.value/ytot[j]*100).toFixed(1)+"%)")});return h}}),
+    xAxis:ax(o,{type:"category",data:ys.map(String),splitLine:{show:false}}),
+    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
+    series:KINDS.map((k,i)=>({name:k.name,type:"bar",stack:"k",data:kind[i],color:col[i],barCategoryGap:"30%",itemStyle:{borderColor:css("--surface"),borderWidth:1},emphasis:{focus:"series"}}))}));
+
+  const tot=HS_LIST.reduce((s,h)=>s+hs[h].cur[m],0);
+  let h='<thead><tr><th class="l">HS 코드</th><th class="l">품목</th><th>수입 금액</th><th>금액 증감</th><th>중량</th><th>비중</th><th>단가</th><th>단가 증감</th><th class="l">주요 국가</th></tr></thead><tbody>';
+  HS_LIST.filter(c=>S.sel.has(c)).sort((a,b)=>hs[b].cur[m]-hs[a].cur[m]).forEach(c=>{const x=hs[c];
+    const g=growth(x.cur.usd,x.prv.usd),up=x.cur.kg>0?x.cur.usd/x.cur.kg:0,upp=x.prv.kg>0?x.prv.usd/x.prv.kg:0,gu=growth(up,upp);
+    const t3=Object.entries(x.byC).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([cc,v])=>esc(NAMES[cc]||cc)+" "+(x.cur[m]?(v/x.cur[m]*100).toFixed(0):0)+"%").join(", ");
+    const cl=v=>v==null?"":v>0?"up":v<0?"down":"";
+    h+='<tr><td style="color:var(--muted)">'+c+'</td><td class="l">'+esc(HSNAME[c])+"</td><td>"+fUSD(x.cur.usd)+'</td><td class="'+cl(g)+'">'+fPct(g)+"</td><td>"+fKG(x.cur.kg)+"</td><td>"+(tot?(x.cur[m]/tot*100).toFixed(1):0)+"%</td><td>"+fUP(up)+'</td><td class="'+cl(gu)+'">'+fPct(gu)+'</td><td class="l" style="color:var(--ink2)">'+(t3||"–")+"</td></tr>"});
+  $("tb-hs").innerHTML=h+"</tbody>";
+
+  const kUsed=KINDS.map((_,i)=>i).filter(i=>[...mix.values()].some(v=>v[i]>0));
+  const ramp=[1,2,3,4,5,6,7].map(i=>css("--q"+i));
+  const topC=[...mix.entries()].sort((a,b)=>b[1].reduce((s,v)=>s+v,0)-a[1].reduce((s,v)=>s+v,0)).slice(0,15);
+  let t='<thead><tr><th class="l">국가</th><th>합계</th>'+kUsed.map(i=>"<th>"+KINDS[i].name+"</th>").join("")+"</tr></thead><tbody>";
+  topC.forEach(([c,v])=>{const s=v.reduce((a,b)=>a+b,0);t+='<tr><td class="l">'+esc(NAMES[c]||c)+"</td><td>"+fM(s)+"</td>"+kUsed.map(i=>{const sh=s?v[i]/s:0;if(sh<=0)return'<td style="color:var(--muted)">–</td>';
+    const st=Math.min(6,Math.floor(sh*7)),dark=matchMedia("(prefers-color-scheme:dark)").matches,fg=st>=4?(dark?"#0b0b0b":"#fff"):css("--ink");
+    return'<td style="background:'+ramp[st]+";color:"+fg+'">'+(sh*100).toFixed(0)+"%</td>"}).join("")+"</tr>"});
+  $("tb-mix").innerHTML=t+"</tbody>";
+}
+
+/* ---------- tab: opportunity ---------- */
+function renderOP(){
+  const p=P(),m=S.metric,len=p.e-p.s+1;
+  const tot=sum(S.agg.tot[m],p.s,p.e),minV=m==="usd"?300000:30000;
+  const list=[];
+  for(const[c,a]of S.agg.byC){const cur=sum(a[m],p.s,p.e),b3=sum(a[m],p.s-36,p.e-36);if(cur<minV)continue;
+    list.push({c,name:NAMES[c]||c,cur,share:cur/tot,b3,cagr:b3>0?Math.pow(cur/b3,1/3)-1:null})}
+  $("h-opp").textContent="가로는 선택 기간 점유율(로그 눈금), 세로는 3년 전 같은 기간 대비 연평균 성장률, 버블 크기는 규모입니다. 선택 기간 "+fM(minV)+" 이상인 나라만 넣었습니다. 왼쪽 위(작지만 빠르게 크는 나라)가 신규 소싱 후보입니다.";
+  const pts=list.filter(r=>r.cagr!=null),maxV=Math.max(...pts.map(r=>r.cur),1),clip=v=>Math.max(-.6,Math.min(1.2,v)),o=baseOpt();
+  const mkt=sum(S.agg.tot[m],p.s-36,p.e-36)>0?Math.pow(tot/sum(S.agg.tot[m],p.s-36,p.e-36),1/3)-1:0;
+  draw("ch-opp",Object.assign(o,{legend:{show:false},grid:{left:56,right:30,top:20,bottom:44},
+    tooltip:Object.assign(o.tooltip,{trigger:"item",formatter:s=>{const r=pts[s.dataIndex];return"<b>"+esc(r.name)+"</b>"+tipRow(css("--s1"),"점유율",(r.share*100).toFixed(2)+"%")+tipRow(css("--s1"),"3년 CAGR",fPct(r.cagr))+tipRow(css("--q3"),"규모",fM(r.cur))}}),
+    xAxis:ax(o,{type:"log",min:0.0005,max:1,name:"점유율",nameLocation:"middle",nameGap:26,nameTextStyle:{color:css("--muted")},axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>(v*100>=1?(v*100).toFixed(0):(v*100).toFixed(1))+"%"}}),
+    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
+    series:[{type:"scatter",data:pts.map(r=>[r.share,clip(r.cagr)]),symbolSize:(_,s)=>8+30*Math.sqrt(pts[s.dataIndex].cur/maxV),
+      itemStyle:{color:css("--s1"),opacity:.75,borderColor:css("--surface"),borderWidth:2},
+      label:{show:true,position:"right",formatter:s=>pts[s.dataIndex].name,color:css("--ink2"),fontSize:11},labelLayout:{hideOverlap:true},
+      markLine:{symbol:"none",silent:true,data:[{yAxis:mkt,label:{position:"insideEndTop",formatter:"시장 평균 "+fPct(mkt,0),color:css("--ink2"),fontSize:11}},{yAxis:0,label:{show:false}}],lineStyle:{color:css("--axis"),type:"dashed"}}}]}));
+
+  const fast=[...list].sort((a,b)=>(b.cagr==null?9:b.cagr)-(a.cagr==null?9:a.cagr)).slice(0,15);
+  let h='<thead><tr><th class="l">국가</th><th>규모</th><th>점유율</th><th>3년 CAGR</th><th>3년 전</th></tr></thead><tbody>';
+  fast.forEach(r=>{h+='<tr><td class="l">'+esc(r.name)+"</td><td>"+fM(r.cur)+"</td><td>"+(r.share*100).toFixed(2)+"%</td><td class=\""+(r.cagr==null?"":r.cagr>0?"up":"down")+"\">"+(r.cagr==null?'<span class="tag">신규 진입</span>':fPct(r.cagr))+"</td><td>"+(r.b3?fM(r.b3):"–")+"</td></tr>"});
+  $("tb-fast").innerHTML=h+"</tbody>";
+
+  // alerts: latest month vs same month last year, 3m vs 3m
+  const al=[];for(const[c,a]of S.agg.byC){const yr=sum(a[m],L-11,L);if(yr<minV*2)continue;
+    const c3=sum(a[m],L-2,L),p3=sum(a[m],L-14,L-12),g=growth(c3,p3);if(g!=null&&Math.abs(g)>=.3)al.push({name:NAMES[c]||c,c3,p3,g,yr})}
+  al.sort((a,b)=>Math.abs(b.g)-Math.abs(a.g));
+  $("h-alert").textContent="최근 3개월("+fmtYM(L-2)+"~"+fmtYM(L)+") 값이 전년 같은 3개월보다 30% 넘게 바뀐 나라입니다. 연간 "+fM(minV*2)+" 이상인 나라만 넣었습니다.";
+  let t='<thead><tr><th class="l">국가</th><th>최근 3개월</th><th>전년 같은 3개월</th><th>증감</th></tr></thead><tbody>';
+  al.slice(0,20).forEach(r=>{t+='<tr><td class="l">'+esc(r.name)+"</td><td>"+fM(r.c3)+"</td><td>"+fM(r.p3)+'</td><td class="'+(r.g>0?"up":"down")+'">'+(r.g>0?"▲ ":"▼ ")+fPct(r.g).replace(/^[+-]/,"")+"</td></tr>"});
+  $("tb-alert").innerHTML=t+(al.length?"":'<tr><td colspan="4" class="l" style="color:var(--muted)">해당 없음</td></tr>')+"</tbody>";
+}
+
+/* ---------- tab: seasonality ---------- */
+function renderSS(){
+  const sel=$("sSel"),ct=countryTable(P()).filter(r=>r.cur.usd>0).sort((a,b)=>b.cur.usd-a.cur.usd);
+  sel.innerHTML='<option value="">전체 시장</option>'+ct.map(r=>'<option value="'+esc(r.c)+'">'+esc(r.name)+"</option>").join("");
+  if(S.sCountry&&ct.some(r=>r.c===S.sCountry))sel.value=S.sCountry;else S.sCountry="";
+  const src=S.sCountry?S.agg.byC.get(S.sCountry):S.agg.tot,arr=src[S.metric];
+  const ys=[];for(let y=Math.max(2000,LY-14);y<=LY;y++)ys.push(y);
+  const data=[];let mx=0;ys.forEach((y,j)=>{for(let mo=1;mo<=12;mo++){const i=mi(y,mo);if(i>L)continue;const v=arr[i];mx=Math.max(mx,v);data.push([mo-1,j,v])}});
+  const o=baseOpt(),months=[...Array(12)].map((_,i)=>i+1+"월");
+  draw("ch-heat",Object.assign(o,{legend:{show:false},grid:{left:56,right:24,top:10,bottom:60},
+    tooltip:{trigger:"item",backgroundColor:css("--surface"),borderColor:css("--border"),textStyle:{color:css("--ink"),fontSize:12},formatter:s=>"<b>"+ys[s.value[1]]+"년 "+(s.value[0]+1)+"월</b><br>"+fM(s.value[2])},
+    xAxis:ax(o,{type:"category",data:months,splitLine:{show:false}}),
+    yAxis:ax(o,{type:"category",data:ys.map(String),splitLine:{show:false}}),
+    visualMap:{min:0,max:mx||1,calculable:false,orient:"horizontal",left:"center",bottom:4,itemHeight:180,itemWidth:10,
+      inRange:{color:[1,2,3,4,5,6,7].map(i=>css("--q"+i))},textStyle:{color:css("--muted"),fontSize:11},formatter:v=>fM(v)},
+    series:[{type:"heatmap",data,itemStyle:{borderColor:css("--surface"),borderWidth:2,borderRadius:3},emphasis:{itemStyle:{borderColor:css("--ink"),borderWidth:1}}}]}));
+
+  const lastFull=LM===12?LY:LY-1,sh=Array(12).fill(0);let n=0;
+  for(let y=lastFull-4;y<=lastFull;y++){const t=sum(arr,mi(y,1),mi(y,12));if(t<=0)continue;n++;for(let mo=0;mo<12;mo++)sh[mo]+=arr[mi(y,mo+1)]/t}
+  const avg=sh.map(v=>n?v/n:0),o2=baseOpt();
+  draw("ch-season",Object.assign(o2,{legend:{show:false},
+    tooltip:Object.assign(o2.tooltip,{axisPointer:{type:"shadow"},formatter:ps=>"<b>"+months[ps[0].dataIndex]+"</b>"+tipRow(css("--s1"),"연간 대비 평균 비중",(ps[0].value*100).toFixed(1)+"%")}),
+    xAxis:ax(o2,{type:"category",data:months,splitLine:{show:false}}),
+    yAxis:ax(o2,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>(v*100).toFixed(0)+"%"}}),
+    series:[{type:"bar",data:avg,itemStyle:{color:css("--s1"),borderRadius:[4,4,0,0]},barCategoryGap:"30%",
+      markLine:{symbol:"none",silent:true,data:[{yAxis:1/12}],lineStyle:{color:css("--axis"),type:"dashed"},label:{formatter:"균등 8.3%",color:css("--muted"),fontSize:11}}}]}));
+}
+
+/* ---------- wiring ---------- */
+const RENDER={ov:renderOV,rk:renderRK,pr:renderPR,kd:renderKD,op:renderOP,ss:renderSS};
+function render(){
+  const p=P();$("cmpLine").textContent="비교 기간: "+fmtYM(p.s-12)+" ~ "+fmtYM(p.e-12);
+  RENDER[S.tab]();requestAnimationFrame(()=>Object.values(charts).forEach(c=>c.resize()));
+}
+function buildItemPicker(){
+  let h="";KINDS.forEach(k=>{h+='<div class="grp"><label><input type="checkbox" data-k="'+k.id+'"> '+esc(k.name)+"</label></div>";
+    k.codes.forEach(c=>h+='<label style="padding-left:20px"><input type="checkbox" data-c="'+c+'"> '+esc(HSNAME[c])+' <span class="code">'+c+"</span></label>")});
+  h+='<div class="acts"><button type="button" id="selAll">전체 선택</button><button type="button" id="selBottle">병 와인만 (2L 이하·스파클링)</button></div>';
+  $("itemPop").innerHTML=h;syncPicker();
+  $("itemPop").addEventListener("change",e=>{const t=e.target;
+    if(t.dataset.c){t.checked?S.sel.add(t.dataset.c):S.sel.delete(t.dataset.c)}
+    if(t.dataset.k){KINDS.find(k=>k.id===t.dataset.k).codes.forEach(c=>t.checked?S.sel.add(c):S.sel.delete(c))}
+    if(!S.sel.size)HS_LIST.forEach(c=>S.sel.add(c));
+    syncPicker();aggregate();render()});
+  $("selAll").onclick=()=>{HS_LIST.forEach(c=>S.sel.add(c));syncPicker();aggregate();render()};
+  $("selBottle").onclick=()=>{S.sel=new Set(["2204100000","2204211000","2204212000","2204219000"]);syncPicker();aggregate();render()};
+}
+function syncPicker(){
+  document.querySelectorAll("#itemPop input[data-c]").forEach(i=>i.checked=S.sel.has(i.dataset.c));
+  document.querySelectorAll("#itemPop input[data-k]").forEach(i=>{const k=KINDS.find(k=>k.id===i.dataset.k),n=k.codes.filter(c=>S.sel.has(c)).length;i.checked=n===k.codes.length;i.indeterminate=n>0&&n<k.codes.length});
+  $("itemSum").textContent=S.sel.size===HS_LIST.length?"전체 (11개)":S.sel.size+"개 품목 선택";
+}
+document.addEventListener("click",e=>{const d=$("itemPick");if(d.open&&!d.contains(e.target))d.open=false});
+
+async function init(){
+  try{
+    const[csv,meta]=await Promise.all([fetch("data/wine_imports.csv",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),
+      fetch("data/meta.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+    const rows=parseCSV(csv),hd=rows.shift(),ix=n=>hd.indexOf(n);
+    const iY=ix("ym"),iH=ix("hs10"),iC=ix("cc"),iN=ix("country"),iK=ix("imp_kg"),iU=ix("imp_usd");
+    let maxM=0;
+    for(const r of rows){if(r.length<hd.length)continue;const y=+r[iY].slice(0,4),m=+r[iY].slice(5,7),idx=mi(y,m);
+      ROWS.push({m:idx,h:r[iH],c:r[iC],kg:+r[iK],usd:+r[iU]});NAMES[r[iC]]=r[iN];if(idx>maxM)maxM=idx}
+    L=maxM;M=L+1;[LY,LM]=ymOf(L);
+    $("metaLine").textContent="데이터 "+fmtYM(0)+" ~ "+fmtYM(L)+(meta?" · 마지막 갱신 "+meta.updated:"");
+    const sel=$("period");sel.innerHTML=periods().map(p=>'<option value="'+p.id+'">'+esc(p.label)+"</option>").join("");
+    sel.onchange=()=>{S.period=sel.value;render()};
+    $("metric").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.metric=b.dataset.m;
+      document.querySelectorAll("#metric button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+    $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.t;
+      document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+      document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+S.tab));render()});
+    $("cSel").onchange=e=>{S.country=e.target.value;renderCountry()};
+    $("sSel").onchange=e=>{S.sCountry=e.target.value;renderSS()};
+    buildItemPicker();aggregate();$("loading").remove();render();
+    window.addEventListener("resize",()=>Object.values(charts).forEach(c=>c.resize()));
+    matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>render());
+  }catch(err){$("loading").textContent="데이터를 불러오지 못했습니다 ("+err.message+").";}
+}
+init();
+</script>
+</body>
+</html>

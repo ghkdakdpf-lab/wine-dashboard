@@ -1,0 +1,38 @@
+name: 관세청 와인 수입 데이터 자동 수집
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"      # 매주 월요일 10:00 (KST). 새 데이터가 없으면 아무것도 바꾸지 않습니다.
+    - cron: "0 1 16-18 * *"  # 매월 15일경 갱신을 바로 잡기 위해 16~18일에도 실행
+  workflow_dispatch: {}      # Actions 탭에서 수동 실행 가능
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 데이터 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python -I collector/fetch.py
+      - name: 변경분 커밋
+        run: |
+          if git diff --quiet -- data; then
+            echo "변경 없음"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git commit -m "데이터 갱신: $(python -c 'import json;print(json.load(open("data/meta.json"))["latest_month"])')"
+          git push
