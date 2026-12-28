@@ -1,7 +1,0 @@
-name: reach-test
-on: { workflow_dispatch: {} }
-jobs:
-  t:
-    runs-on: ubuntu-latest
-    steps:
-      - run: curl -sS -m 40 -w "\nHTTP %{http_code}\n" "https://apis.data.go.kr/1220000/nitemtrade/getNitemtradeList?serviceKey=TEST&strtYymm=202401&endYymm=202401&hsSgn=2204" | head -c 600
