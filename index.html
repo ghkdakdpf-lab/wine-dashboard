@@ -3,559 +3,491 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>와인 수입 시장 대시보드 · HS 2204</title>
+<title>한국 와인 수입시장 대시보드 · HS 2204</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 <style>
 :root{
   color-scheme:light;
-  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
-  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,.10); --wash:rgba(11,11,11,.04);
-  --up:#006300; --down:#d03b3b; --accent:#2a78d6;
-  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948;
-  --q1:#cde2fb;--q2:#9ec5f4;--q3:#6da7ec;--q4:#3987e5;--q5:#256abf;--q6:#184f95;--q7:#0d366b;
+  --page:#f4f5f7;--surface:#fff;--ink:#101828;--ink2:#475467;--muted:#7b8698;--line:#e8eaee;--track:#eceef1;--wash:#f8f9fb;
+  --up:#15803d;--up-bg:#f0fdf4;--up-bd:#bbf7d0;--down:#dc2626;--down-bg:#fef2f2;--down-bd:#fecaca;
+  --usd:#4f46e5;--vol:#0891b2;--prc:#d97706;--brand:#b13049;
+  --red:#b13049;--wht:#d9b64a;--spk:#2f9e8f;--etc:#9b6dd6;--over:#7b8794;
+  --s1:#4f46e5;--s2:#d97706;--s3:#0f9d76;--s4:#b13049;--s5:#0891b2;--s6:#9b6dd6;--s7:#7b8794;--s8:#c0569b;
+  --heat0:#eef0fd;--heat1:#4338ca;--land:#d5dae3;--sea:#eaf2fa;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
 }
 @media (prefers-color-scheme:dark){:root{
   color-scheme:dark;
-  --page:#0d0d0d; --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#898781;
-  --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
-  --up:#0ca30c; --down:#e66767; --accent:#3987e5;
-  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--s7:#9085e9;--s8:#e66767;
-  --q1:#104281;--q2:#184f95;--q3:#1c5cab;--q4:#256abf;--q5:#3987e5;--q6:#6da7ec;--q7:#b7d3f6;
+  --page:#0f1218;--surface:#181c24;--ink:#eef1f6;--ink2:#b9c1ce;--muted:#8a94a6;--line:#2a303b;--track:#262c37;--wash:#1e232d;
+  --up:#4ade80;--up-bg:#12291c;--up-bd:#1f4d31;--down:#f87171;--down-bg:#2e1719;--down-bd:#5b2529;
+  --usd:#8b85f5;--vol:#38b6d4;--prc:#f0a13c;--brand:#d9546d;
+  --red:#d9546d;--wht:#dcbc58;--spk:#3fb5a5;--etc:#b08be6;--over:#94a0ae;
+  --s1:#8b85f5;--s2:#f0a13c;--s3:#34c496;--s4:#d9546d;--s5:#38b6d4;--s6:#b08be6;--s7:#94a0ae;--s8:#dd7cba;
+  --heat0:#232845;--heat1:#a5a0fb;--land:#343b48;--sea:#141a24;--shadow:none;
 }}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif}
-header{padding:20px 24px 0;max-width:1280px;margin:0 auto}
-h1{font-size:20px;margin:0 0 2px;font-weight:650}
-.sub{color:var(--ink2);font-size:13px}
-.bar{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--border)}
-.bar-in{max-width:1280px;margin:0 auto;padding:10px 24px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-.ctl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}
-select,button,.seg button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:transparent;color:var(--ink2)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
-details.pick{position:relative}
-details.pick summary{list-style:none;cursor:pointer;border:1px solid var(--border);border-radius:8px;padding:5px 10px;background:var(--surface);color:var(--ink)}
-details.pick summary::-webkit-details-marker{display:none}
-.pop{position:absolute;top:110%;left:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.12);width:330px;z-index:10}
-.pop label{display:flex;gap:6px;align-items:baseline;padding:2px 0;color:var(--ink);font-size:13px}
-.pop .grp{font-weight:600;margin-top:6px}
-.pop .code{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
-.pop .acts{display:flex;gap:6px;margin-top:8px}
-nav.tabs{max-width:1280px;margin:0 auto;padding:12px 24px 0;display:flex;gap:4px;flex-wrap:wrap}
-nav.tabs button{border:0;background:transparent;color:var(--ink2);padding:8px 12px;border-radius:8px}
-nav.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
-main{max-width:1280px;margin:0 auto;padding:12px 24px 40px}
-section.tab{display:none}section.tab.on{display:block}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
-.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
-@media (max-width:900px){.c8,.c6,.c4{grid-column:span 12}.c3{grid-column:span 6}}
-.card h2{font-size:14px;margin:0 0 2px;font-weight:600}
-.card .hint{font-size:12px;color:var(--muted);margin:0 0 8px}
-.kpi .lab{font-size:12px;color:var(--ink2)}
-.kpi .val{font-size:26px;font-weight:650;letter-spacing:-.01em;margin:2px 0}
-.kpi .d{font-size:12px;color:var(--ink2)}
-.up{color:var(--up)}.down{color:var(--down)}
-.chart{width:100%;height:320px}.chart.tall{height:420px}.chart.short{height:260px}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.45 "Pretendard Variable",Pretendard,Inter,system-ui,"Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--usd);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:22px 28px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:19px;font-weight:800;margin:0;letter-spacing:-.02em;border-left:4px solid var(--brand);padding-left:12px}
+.sub{font-size:12px;color:var(--muted);padding-left:16px;margin-top:2px}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tools label{font-size:12px;color:var(--muted)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:var(--shadow);padding:7px 12px;font-weight:700;font-size:13px}
+.seg{display:inline-flex;background:var(--track);border-radius:10px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--ink2);font-weight:700;font-size:12.5px;padding:6px 13px;border-radius:7px;white-space:nowrap}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.seg.main button{font-size:13.5px;padding:8px 17px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px;flex:none}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.switches{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.sw{border:0;background:none;display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink2);padding:0}
+.sw i{width:30px;height:17px;border-radius:9px;background:var(--muted);opacity:.5;position:relative}
+.sw i::after{content:"";position:absolute;width:13px;height:13px;left:2px;top:2px;border-radius:50%;background:#fff;transition:left .15s}
+.sw[aria-checked=true] i{background:var(--usd);opacity:1}.sw[aria-checked=true] i::after{left:15px}
+.sw:disabled{opacity:.5;cursor:default}
+.fx{font-size:11px;color:var(--muted)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+h2{font-size:14.5px;font-weight:700;margin:0}
+.hint{font-size:12px;color:var(--muted);margin:2px 0 0}
+.signal{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-left:4px solid var(--brand);padding:12px 18px}
+.signal>div:first-child{margin-right:6px}
+.chip{border:1px solid;border-radius:9px;padding:6px 14px;background:none;text-align:left;font-size:13px;font-weight:700}
+.chip small{display:block;font-size:11px;font-weight:600}
+.chip.up{background:var(--up-bg);border-color:var(--up-bd)}.chip.down{background:var(--down-bg);border-color:var(--down-bd)}
+.chip.up small{color:var(--up)}.chip.down small{color:var(--down)}
+.kpi .lab{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.kpi .val{font-size:29px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-top:8px}
+.kpi .val span.u{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:5px}
+.kpi .krw{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.kpi .foot{border-top:1px solid var(--line);margin-top:10px;padding-top:9px;font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bd{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;white-space:nowrap;background:var(--track);color:var(--ink2);letter-spacing:0}
+.bd.up{color:var(--up);background:var(--up-bg)}.bd.down{color:var(--down);background:var(--down-bg)}
+.bl{font-size:11px;color:var(--muted);margin-right:3px}
+.rk{display:grid;grid-template-columns:26px minmax(105px,150px) 1fr 92px 96px;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:10px 6px;min-height:56px}
+.rk.noyoy{grid-template-columns:26px minmax(105px,150px) 1fr 92px}
+.rk.bulk{grid-template-columns:26px minmax(105px,170px) 1fr 60px 100px 82px}
+.rk:hover,tr.go:hover,.mix:hover{background:var(--wash)}
+.rk .n{color:var(--muted);font-weight:700;font-size:13px}.rk .n.top{color:var(--usd)}
+.rk .nm{font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.cc{font-size:11px;font-weight:600;color:var(--ink2);background:var(--track);border-radius:5px;padding:2px 6px;flex:none}
+.bar{height:9px;border-radius:5px;background:var(--track);overflow:hidden;display:block}.bar i{display:block;height:100%;border-radius:5px}
+.num{text-align:right}.num b{display:block;font-size:15px;font-weight:800}.num small{display:block;font-size:11px;color:var(--muted)}
+.link{border:0;background:none;color:var(--usd);font-weight:700;font-size:12.5px;padding:10px 6px 0}
+.mix{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:14px 6px;font-size:13px;text-align:left}
+.mix.on{background:var(--track)}.mix b{margin-left:auto}
+.chart{width:100%;height:320px}.chart.tall{height:420px}.chart.short{height:250px}.chart.map{height:min(60vw,520px);min-height:280px;background:var(--sea);border-radius:12px}
+.scroll{overflow:auto;max-height:640px}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
-th{color:var(--ink2);font-weight:600;font-size:12px;position:sticky;top:0;background:var(--surface)}
-th:first-child,td:first-child{text-align:left}
-td.l,th.l{text-align:left}
-td{font-variant-numeric:tabular-nums}
-tbody tr:hover{background:var(--wash)}
-.scroll{max-height:520px;overflow:auto}
-.rk{display:inline-block;min-width:34px;font-size:12px}
-.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--border);color:var(--ink2)}
-.notes{font-size:12px;color:var(--muted);line-height:1.7}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-#loading{padding:60px;text-align:center;color:var(--ink2)}
+th,td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:600;color:var(--ink2);position:sticky;top:0;background:var(--surface);z-index:1}
+.l{text-align:left!important}
+td small{display:block;font-size:10.5px}
+td.sh{background:var(--wash)}
+tr.go{cursor:pointer}
+tr.tot td{font-weight:800;background:var(--wash)}
+.up{color:var(--up)}.down{color:var(--down)}.mut{color:var(--muted)}
+.back{border:1px solid var(--line);background:var(--surface);border-radius:9px;box-shadow:var(--shadow);padding:7px 14px;font-weight:600;font-size:13px;margin-bottom:14px}
+.ins{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ins div{border:1px solid var(--line);background:var(--wash);border-radius:10px;padding:12px 14px;font-size:13px}
+.ins b{display:block;font-size:11.5px;margin-bottom:4px}
+.month{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 8px;font-size:12px;font-weight:600}
+details.pick{position:relative}details.pick summary{list-style:none;cursor:pointer}details.pick summary::-webkit-details-marker{display:none}
+.pop{position:absolute;top:112%;left:0;z-index:10;width:300px;max-width:86vw;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:12px 14px;font-size:13px}
+.pop label{display:flex;gap:7px;padding:3px 0;color:var(--ink)}
+.pop button{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 9px;font-size:12px;margin:8px 6px 0 0}
+.mapbtn{position:absolute;left:12px;bottom:12px;display:grid;gap:6px}.mapbtn button{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:700}
+footer{font-size:12px;color:var(--muted);margin-top:18px;line-height:1.7}
+#msg{padding:70px 0;text-align:center;color:var(--ink2)}
+@media (max-width:900px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.ins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  .wrap{padding:16px 14px 30px}.card{padding:15px 14px}.ins{grid-template-columns:1fr}
+  .rk,.rk.noyoy{grid-template-columns:20px 1fr 84px 88px;gap:8px}.rk.noyoy{grid-template-columns:20px 1fr 84px}
+  .rk.bulk{grid-template-columns:20px 1fr 52px 88px 62px}.rk .bar{display:none}.rk .cc{display:none}
+  .chart.tall{height:340px}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>와인 수입 시장 대시보드</h1>
-  <div class="sub">HS 2204 포도주 · 관세청 품목별 국가별 수출입실적 · <span id="metaLine">불러오는 중…</span></div>
-</header>
-<nav class="tabs" role="tablist" id="tabs">
-  <button role="tab" data-t="ov" aria-selected="true">① 시장 개요</button>
-  <button role="tab" data-t="rk">② 국가별 순위</button>
-  <button role="tab" data-t="pr">③ 단가 분석</button>
-  <button role="tab" data-t="kd">④ 종류별 구성</button>
-  <button role="tab" data-t="op">⑤ 기회 국가</button>
-  <button role="tab" data-t="ss">⑥ 계절성</button>
-</nav>
-<div class="bar"><div class="bar-in">
-  <div class="ctl">기간 <select id="period"></select></div>
-  <div class="ctl">기준 <span class="seg" id="metric"><button data-m="usd" aria-pressed="true">금액</button><button data-m="kg" aria-pressed="false">중량</button></span></div>
-  <div class="ctl">품목 <details class="pick" id="itemPick"><summary id="itemSum">전체 (11개)</summary><div class="pop" id="itemPop"></div></details></div>
-  <div class="ctl" style="margin-left:auto;font-size:12px" id="cmpLine"></div>
-</div></div>
-<main>
-<div id="loading">데이터 불러오는 중…</div>
-
-<section class="tab on" id="t-ov">
-  <div class="grid">
-    <div class="card kpi c3"><div class="lab">수입 금액</div><div class="val" id="k-usd">–</div><div class="d" id="k-usd-d"></div></div>
-    <div class="card kpi c3"><div class="lab">수입 중량</div><div class="val" id="k-kg">–</div><div class="d" id="k-kg-d"></div></div>
-    <div class="card kpi c3"><div class="lab">평균 단가 (금액 ÷ 중량)</div><div class="val" id="k-up">–</div><div class="d" id="k-up-d"></div></div>
-    <div class="card kpi c3"><div class="lab">수입 국가 수</div><div class="val" id="k-n">–</div><div class="d" id="k-n-d"></div></div>
-    <div class="card c12"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">월별 수입 추이</h2><span class="seg rangeSeg"></span></div><p class="hint">얇은 선은 월별 값, 굵은 선은 12개월 이동평균입니다. 아래 막대를 끌어 기간을 직접 조정할 수도 있습니다.</p><div class="chart tall" id="ch-month"></div></div>
-    <div class="card c6"><h2>연도별 수입</h2><p class="hint" id="h-year"></p><div class="chart" id="ch-year"></div></div>
-    <div class="card c6"><h2>성장률 (전년 대비)</h2><p class="hint" id="h-yoy"></p><div class="chart" id="ch-yoy"></div></div>
-  </div>
-</section>
-
-<section class="tab" id="t-rk">
-  <div class="grid">
-    <div class="card c12"><h2>국가별 순위</h2><p class="hint">비교 기간은 바로 1년 전 같은 기간입니다. 순위 화살표는 그 기간 대비 순위 변화입니다.</p>
-      <div class="scroll"><table id="tb-rank"></table></div></div>
-    <div class="card c12"><h2>상위 국가 순위 변화</h2><p class="hint" id="h-bump"></p><div class="chart tall" id="ch-bump"></div></div>
-    <div class="card c12"><div class="row"><h2 style="margin:0">국가 상세</h2><select id="cSel"></select></div>
-      <div class="grid">
-        <div class="c8"><div class="row" style="justify-content:space-between;margin:0 0 4px"><p class="hint" style="margin:0">월별 값과 12개월 이동평균</p><span class="seg rangeSeg"></span></div><div class="chart" id="ch-cmonth"></div></div>
-        <div class="c4"><p class="hint">선택 기간의 종류별 구성</p><div class="chart" id="ch-ckind"></div></div>
-      </div></div>
-  </div>
-</section>
-
-<section class="tab" id="t-pr">
-  <div class="grid">
-    <div class="card c12"><h2>연도별 평균 단가 ($/kg)</h2><p class="hint">시장 전체(검은 점선)와 선택 기간 금액 기준 상위 5개국입니다. 단가가 오르는데 중량이 줄면 고급화, 둘 다 줄면 시장 위축으로 읽을 수 있습니다.</p><div class="chart tall" id="ch-uptrend"></div></div>
-    <div class="card c6"><h2>국가별 단가 비교</h2><p class="hint">선택 기간 금액 상위 20개국입니다. 세로 점선은 시장 평균입니다.</p><div class="chart tall" id="ch-upc"></div></div>
-    <div class="card c6"><h2>물량과 단가의 변화</h2><p class="hint">비교 기간 대비 중량 증감(가로)과 단가 증감(세로)입니다. 오른쪽 위는 물량과 단가가 함께 성장한 나라입니다.</p><div class="chart tall" id="ch-upq"></div></div>
-  </div>
-</section>
-
-<section class="tab" id="t-kd">
-  <div class="grid">
-    <div class="card c12"><h2>연도별 종류 구성</h2><p class="hint">품목 필터에서 고른 품목만 반영됩니다.</p><div class="chart tall" id="ch-kind"></div></div>
-    <div class="card c12"><h2>10단위 세부 품목</h2><p class="hint">선택 기간 기준입니다.</p><div class="scroll"><table id="tb-hs"></table></div></div>
-    <div class="card c12"><h2>국가별 종류 비중</h2><p class="hint">각 나라 수입액 가운데 종류별 비중입니다. 선택 기간 상위 15개국이며, 색이 진할수록 비중이 큽니다.</p><div class="scroll"><table id="tb-mix"></table></div></div>
-  </div>
-</section>
-
-<section class="tab" id="t-op">
-  <div class="grid">
-    <div class="card c12"><h2>점유율과 3년 성장률</h2><p class="hint" id="h-opp"></p><div class="chart tall" id="ch-opp"></div></div>
-    <div class="card c6"><h2>빠르게 크는 나라</h2><p class="hint">3년 연평균 성장률(CAGR) 순입니다. 규모가 작은 나라는 뺐습니다.</p><div class="scroll"><table id="tb-fast"></table></div></div>
-    <div class="card c6"><h2>최근 달 급변 신호</h2><p class="hint" id="h-alert"></p><div class="scroll"><table id="tb-alert"></table></div></div>
-  </div>
-</section>
-
-<section class="tab" id="t-ss">
-  <div class="grid">
-    <div class="card c12"><div class="row"><h2 style="margin:0">월 × 연도 히트맵</h2><select id="sSel"></select></div><p class="hint">색이 진할수록 그 달 수입이 많습니다. 연말 성수기를 앞두고 몇 월에 물량이 몰리는지 볼 수 있습니다.</p><div class="chart tall" id="ch-heat"></div></div>
-    <div class="card c12"><h2>월별 평균 비중</h2><p class="hint">최근 5개 완결 연도에서 연간 합계 가운데 각 달이 차지한 평균 비중입니다.</p><div class="chart short" id="ch-season"></div></div>
-  </div>
-</section>
-
-<div class="notes" style="margin-top:20px">
-  <b>데이터 안내</b> · 출처: 관세청 품목별 국가별 수출입실적(공공데이터포털). 수입 금액은 CIF 과세가격(USD), 중량은 순중량(kg)입니다.
-  국가는 원산지 기준입니다. 최근 몇 달 수치는 잠정치라 매월 15일 무렵 수정될 수 있고, 자동 수집 때 다시 받아 반영합니다.
-  단가($/kg)는 금액을 중량으로 나눈 값이라 추세 비교용으로 보세요.
-</div>
-</main>
-
+<div class="wrap"><div id="app"><div id="msg">데이터 불러오는 중…</div></div></div>
 <script>
 "use strict";
-const KINDS=[
-  {id:"spk",name:"스파클링",codes:["2204100000"]},
-  {id:"red",name:"레드 (2L 이하)",codes:["2204211000"]},
-  {id:"wht",name:"화이트 (2L 이하)",codes:["2204212000"]},
-  {id:"oth",name:"기타 (2L 이하)",codes:["2204219000"]},
-  {id:"mid",name:"2~10L 용기",codes:["2204221000","2204222000","2204229000"]},
-  {id:"blk",name:"벌크 (10L 초과)",codes:["2204291000","2204292000","2204299000"]},
-  {id:"mst",name:"포도즙 (머스트)",codes:["2204300000"]},
+/* ---------- 품목 ---------- */
+const CATS=[ // 이전 대시보드와 같은 5개 묶음
+  {id:"red",ko:"스틸 레드",en:"Still Red",hs:["2204211000"]},
+  {id:"wht",ko:"스틸 화이트",en:"Still White",hs:["2204212000"]},
+  {id:"spk",ko:"스파클링",en:"Sparkling",hs:["2204100000"]},
+  {id:"etc",ko:"기타 스틸",en:"Other Still",hs:["2204219000"]},
+  {id:"over",ko:"2L 초과(벌크)",en:"Over 2L (bulk)",hs:["2204221000","2204222000","2204229000","2204291000","2204292000","2204299000","2204300000"]},
 ];
-const HSNAME={"2204100000":"스파클링 와인","2204211000":"레드 · 2L 이하","2204212000":"화이트 · 2L 이하","2204219000":"기타 · 2L 이하",
-  "2204221000":"레드 · 2~10L","2204222000":"화이트 · 2~10L","2204229000":"기타 · 2~10L",
-  "2204291000":"레드 · 10L 초과","2204292000":"화이트 · 10L 초과","2204299000":"기타 · 10L 초과","2204300000":"포도즙(머스트)"};
-const HS_LIST=KINDS.flatMap(k=>k.codes);
-const KIND_OF={};KINDS.forEach((k,i)=>k.codes.forEach(c=>KIND_OF[c]=i));
+const HSN={"2204100000":["스파클링","Sparkling"],"2204211000":["레드 · 2L 이하","Red · ≤2L"],"2204212000":["화이트 · 2L 이하","White · ≤2L"],"2204219000":["기타 · 2L 이하","Other · ≤2L"],
+  "2204221000":["레드 · 2~10L","Red · 2–10L"],"2204222000":["화이트 · 2~10L","White · 2–10L"],"2204229000":["기타 · 2~10L","Other · 2–10L"],
+  "2204291000":["레드 · 10L 초과","Red · >10L"],"2204292000":["화이트 · 10L 초과","White · >10L"],"2204299000":["기타 · 10L 초과","Other · >10L"],"2204300000":["포도즙(머스트)","Grape must"]};
+const HS=CATS.flatMap(c=>c.hs),CATOF={};CATS.forEach((c,i)=>c.hs.forEach(h=>CATOF[h]=i));
+const BOTTLE_HS=["2204100000","2204211000","2204212000","2204219000"];
+/* 관세청 표기 가운데 흔히 쓰는 이름과 다른 것 */
+const KO_FIX={PT:"포르투갈",RU:"러시아",ZA:"남아공",CZ:"체코",CY:"키프로스",LU:"룩셈부르크",EC:"에콰도르",MK:"북마케도니아",AE:"아랍에미리트"};
+const EN_FIX={ZZ:"Others",CS:"Serbia & Montenegro",PO:"Palestine",US:"U.S.A",HK:"Hong Kong",MO:"Macao"};
+const MAPNAME={FR:"France",CL:"Chile",US:"United States",IT:"Italy",ES:"Spain",AU:"Australia",NZ:"New Zealand",DE:"Germany",AR:"Argentina",ZA:"South Africa",PT:"Portugal",CA:"Canada",JP:"Japan",AT:"Austria",GB:"United Kingdom",MD:"Moldova",HU:"Hungary",GR:"Greece",RO:"Romania",GE:"Georgia",SI:"Slovenia",CN:"China",BG:"Bulgaria",NL:"Netherlands",CH:"Switzerland",BE:"Belgium",CZ:"Czech Rep.",IL:"Israel",LB:"Lebanon",AM:"Armenia",SK:"Slovakia",UY:"Uruguay",ID:"Indonesia",UA:"Ukraine",TH:"Thailand",TR:"Turkey",MK:"Macedonia",RU:"Russia",LU:"Luxembourg",AZ:"Azerbaijan",DK:"Denmark",MX:"Mexico",HR:"Croatia",SE:"Sweden",IN:"India",IE:"Ireland",BY:"Belarus",UZ:"Uzbekistan",MA:"Morocco",EG:"Egypt",PE:"Peru",CY:"Cyprus",PL:"Poland",BR:"Brazil",DZ:"Algeria",VN:"Vietnam",FI:"Finland",TN:"Tunisia",RS:"Serbia",NO:"Norway",LT:"Lithuania",KZ:"Kazakhstan",BO:"Bolivia",LV:"Latvia",EE:"Estonia",ME:"Montenegro",AL:"Albania"};
+const PINS={FR:[2.5,46.6,"left"],US:[-98,39,"top"],IT:[12.5,42.8,"right"],CL:[-71,-33,"left"],NZ:[172,-42,"top"],ES:[-3.7,40,"bottom"],AU:[134,-25,"top"],DE:[10.3,51,"top"],AR:[-65,-35,"right"],PT:[-8.2,39.5,"left"],ZA:[24,-30,"bottom"],JP:[138,36.5,"right"],CA:[-105,57,"top"],GB:[-1.5,52.8,"left"],AT:[14.5,47.6,"right"],HU:[19.5,47.1,"right"],MD:[28.5,47.2,"right"],GE:[43.5,42.2,"right"],GR:[22,39.5,"bottom"],CN:[104,35,"top"],BG:[25.3,42.7,"right"]};
 
-let ROWS=[],M=0,L=0,LY=0,LM=0,NAMES={},HSRAW={};
-const S={metric:"usd",period:"r12",sel:new Set(HS_LIST),tab:"ov",range:36,country:null,sCountry:"",agg:null};
-const charts={};
+/* ---------- 상태 ---------- */
+let ROWS=[],ALL=null,FIL=null,LAST=0,NAMES={},META=null,FX=null,WORLD=0;
+let L=0,LY=0,LM=0; // 기준월
+const S={lang:"ko",mom:false,krw:false,rank:"usd",rankAll:false,cat:null,mix:"usd",tbl:"usd",bulk:"all",range:"12",ra:null,rb:null,
+  sub:"rk",dm:"usd",dp:"ytd",sel:new Set(HS),heat:""};
+let charts=[],mapZoom=1;
 
-/* ---------- utils ---------- */
+/* ---------- 도구 ---------- */
 const $=id=>document.getElementById(id);
-const mi=(y,m)=>(y-2000)*12+(m-1);
-const ymOf=i=>[2000+Math.floor(i/12),i%12+1];
-const fmtYM=i=>{const[y,m]=ymOf(i);return y+"."+String(m).padStart(2,"0")};
+const t=(ko,en)=>S.lang==="ko"?ko:en;
+const mi=(y,m)=>(y-2000)*12+m-1,ymOf=i=>[2000+Math.floor(i/12),i%12+1];
+const p2=n=>String(n).padStart(2,"0");
+const iso=i=>{const[y,m]=ymOf(i);return y+"-"+p2(m)},fromIso=s=>{const m=/^(\d{4})-(\d{2})$/.exec(s||"");return m&&+m[2]>=1&&+m[2]<=12?mi(+m[1],+m[2]):null};
+const ym=i=>iso(i).replace("-",".");
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const SERIES=()=>[1,2,3,4,5,6,7,8].map(i=>css("--s"+i));
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function fUSD(v){const a=Math.abs(v);if(a>=1e9)return"$"+(v/1e9).toFixed(2)+"B";if(a>=1e6)return"$"+(v/1e6).toFixed(a>=1e8?0:1)+"M";if(a>=1e3)return"$"+(v/1e3).toFixed(0)+"K";return"$"+Math.round(v)}
-function fKG(v){const t=v/1000;if(Math.abs(t)>=1)return Math.round(t).toLocaleString("ko-KR")+"톤";return Math.round(v).toLocaleString("ko-KR")+"kg"}
-const fM=v=>S.metric==="usd"?fUSD(v):fKG(v);
-const fUP=v=>isFinite(v)&&v>0?"$"+v.toFixed(2)+"/kg":"–";
-function fPct(v,digits=1){if(v==null||!isFinite(v))return"–";return(v>0?"+":"")+(v*100).toFixed(digits)+"%"}
-function dHtml(v,label){if(v==null||!isFinite(v))return'<span>'+(label||"")+' 비교 불가</span>';const c=v>0?"up":v<0?"down":"";const ar=v>0?"▲":v<0?"▼":"–";return'<span class="'+c+'">'+ar+" "+fPct(v).replace(/^[+-]/,"")+"</span> "+(label||"")}
-const growth=(a,b)=>b>0?a/b-1:null;
-function sum(arr,s,e){let t=0;for(let i=Math.max(0,s);i<=Math.min(e,M-1);i++)t+=arr[i];return t}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BTL=.75; // 1병 = 750ml, 1kg = 1L로 환산
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monN=m=>t(m+"월",MON[m-1]);
+let REG=null;try{REG=new Intl.DisplayNames(["en"],{type:"region"})}catch(e){}
+function nm(c){if(S.lang==="ko")return KO_FIX[c]||NAMES[c]||c;if(EN_FIX[c])return EN_FIX[c];try{return REG&&REG.of(c)||c}catch(e){return c}}
+const cn=i=>t(CATS[i].ko,CATS[i].en),cc=i=>css("--"+CATS[i].id);
+function fU(v){const a=Math.abs(v);return a>=1e9?"$"+(v/1e9).toFixed(2)+"B":a>=1e6?"$"+(v/1e6).toFixed(1)+"M":a>=1e3?"$"+(v/1e3).toFixed(0)+"K":"$"+Math.round(v)}
+function fB(b){if(S.lang==="ko")return b>=1e6?(b/1e6).toFixed(2)+"백만병":b>=1e4?(b/1e4).toFixed(0)+"만병":Math.round(b).toLocaleString("ko-KR")+"병";
+  return b>=1e6?(b/1e6).toFixed(2)+"M btl":b>=1e3?(b/1e3).toFixed(0)+"K btl":Math.round(b)+" btl"}
+const fP=v=>v>0&&isFinite(v)?"$"+v.toFixed(2):"–";
+function fW(usd){if(!FX)return"";const w=usd*FX.rate;return S.lang==="ko"?(w>=1e8?"₩"+(w/1e8).toLocaleString("ko-KR",{maximumFractionDigits:w>=1e11?0:1})+"억":"₩"+Math.round(w/1e4).toLocaleString("ko-KR")+"만"):(w>=1e9?"₩"+(w/1e9).toFixed(1)+"B":"₩"+(w/1e6).toFixed(0)+"M")}
+const fWp=v=>FX&&v>0?"₩"+Math.round(v*FX.rate).toLocaleString("ko-KR"):"";
+const g=(a,b)=>b>0?a/b-1:null;
+const pc=(v,d=1)=>v==null||!isFinite(v)?"–":(v>0?"+":"")+(v*100).toFixed(d)+"%";
+const cls=v=>v==null||Math.abs(v)<.0005?"":v>0?"up":"down";
+const arrow=v=>v==null||!isFinite(v)?"–":(Math.abs(v)<.0005?"":v>0?"▲":"▼")+Math.abs(v*100).toFixed(1);
+const bd=v=>'<span class="bd '+cls(v)+'">'+arrow(v)+"</span>";
+const sum=(a,s,e)=>{let x=0;for(let i=Math.max(0,s);i<=Math.min(e,LAST);i++)x+=a[i];return x};
+const seg=(act,opts,cur,extra="")=>'<span class="seg '+extra+'">'+opts.map(([v,l,c])=>'<button data-a="'+act+'" data-v="'+v+'" aria-pressed="'+(String(v)===String(cur))+'">'+(c?'<span class="dot" style="background:var('+c+')"></span>':"")+l+"</button>").join("")+"</span>";
+const ytd=()=>({s:mi(LY,1),e:L});
+const prev=p=>({s:p.s-12,e:p.e-12});
 
-function parseCSV(text){
-  const out=[];let i=0,f="",row=[],q=false;
-  for(;i<text.length;i++){const c=text[i];
-    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-    else if(c==='"')q=true;else if(c===","){row.push(f);f=""}
-    else if(c==="\n"){row.push(f);out.push(row);row=[];f=""}else if(c!=="\r")f+=c}
-  if(f||row.length){row.push(f);out.push(row)}
-  return out;
+/* ---------- 집계 ---------- */
+function build(filter){
+  const n=LAST+1,mk=()=>({usd:new Float64Array(n),kg:new Float64Array(n),cu:CATS.map(()=>new Float64Array(n)),ck:CATS.map(()=>new Float64Array(n))});
+  const by=new Map(),tot=mk();
+  for(const r of ROWS){if(filter&&!filter.has(r.h))continue;let a=by.get(r.c);if(!a)by.set(r.c,a=mk());const k=CATOF[r.h];
+    for(const x of[a,tot]){x.usd[r.m]+=r.usd;x.kg[r.m]+=r.kg;x.cu[k][r.m]+=r.usd;x.ck[k][r.m]+=r.kg}}
+  return{by,tot};
+}
+const val=(a,p)=>{const u=sum(a.usd,p.s,p.e),b=sum(a.kg,p.s,p.e)/BTL;return{usd:u,btl:b,prc:b>0?u/b:0}};
+const catVal=(a,k,p)=>{const u=sum(a.cu[k],p.s,p.e),b=sum(a.ck[k],p.s,p.e)/BTL;return{usd:u,btl:b,prc:b>0?u/b:0}};
+function list(G,p){const o=[];for(const[c,a]of G.by){const v=val(a,p),q=val(a,prev(p));if(v.usd||v.btl||q.usd||q.btl)o.push({c,a,v,q})}return o.sort((x,y)=>y.v.usd-x.v.usd)}
+
+/* ---------- 차트 공통 ---------- */
+function base(){const m=css("--muted"),line=css("--line");return{
+  textStyle:{fontFamily:getComputedStyle(document.body).fontFamily,color:css("--ink2")},animationDuration:250,
+  grid:{left:58,right:24,top:30,bottom:30},
+  tooltip:{trigger:"axis",confine:true,backgroundColor:css("--surface"),borderColor:line,textStyle:{color:css("--ink"),fontSize:12},axisPointer:{lineStyle:{color:m},shadowStyle:{color:"rgba(120,130,150,.10)"}}},
+  legend:{top:0,left:0,itemWidth:14,itemHeight:4,icon:"roundRect",textStyle:{color:css("--ink2"),fontSize:12}}}}
+const ax=o=>Object.assign({axisLine:{lineStyle:{color:css("--line")}},axisTick:{show:false},splitLine:{lineStyle:{color:css("--line")}}},o,{axisLabel:Object.assign({color:css("--muted"),fontSize:11},o.axisLabel)});
+const cat=(data,o={})=>ax(Object.assign({type:"category",data,splitLine:{show:false}},o));
+const num=(f,o={})=>ax(Object.assign({type:"value",axisLabel:{formatter:f}},o));
+function draw(id,opt){const el=$(id);if(!el)return null;const c=echarts.init(el,null,{renderer:"svg"});c.setOption(opt);charts.push(c);return c}
+const tr=(col,n,v)=>'<div style="display:flex;gap:14px;justify-content:space-between"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:'+col+'"></span>'+esc(n)+"</span><b>"+v+"</b></div>";
+const pct0=v=>Math.round(v*100)+"%";
+
+/* ---------- 머리글 ---------- */
+function header(view){
+  let o="";for(let y=ymOf(LAST)[0];y>=2001;y--){o+='<optgroup label="'+y+'">';for(let m=12;m>=1;m--){const i=mi(y,m);if(i<=LAST)o+='<option value="'+i+'"'+(i===L?" selected":"")+">"+t(y+"년 ~"+m+"월",(m>1?"Jan–":"")+MON[m-1]+" "+y)+"</option>"}o+="</optgroup>"}
+  const tab=view.name==="country"?view.from:view.name;
+  return'<header><div><h1>'+t("한국 와인 수입시장 대시보드","Korea Wine Import Market")+'</h1><div class="sub">'+t("관세청 HS 2204 · 최신 ","Korea Customs HS 2204 · latest ")+ym(LAST)+(META?t(" · 갱신 "," · updated ")+esc(META.updated):"")+'</div></div>'+
+  '<div class="tools"><label for="baseSel">'+t("데이터 기준","Data as of")+'</label><select class="box" id="baseSel" data-c="base">'+o+'</select><button class="box" data-a="csv" title="'+t("기준월 누계 표를 엑셀에서 열 수 있는 CSV로 받기","Download the YTD table as CSV")+'">⬇ '+t("엑셀용 CSV","CSV")+"</button>"+seg("lang",[["ko","KR"],["en","EN"]],S.lang)+"</div></header>"+
+  '<div class="nav"><span class="seg main" role="tablist">'+[["market",t("시장 개요","Market")],["deep",t("심층 분석","Analysis")],["map",t("지도","Map")]].map(([v,l])=>'<button role="tab" data-a="tab" data-v="'+v+'" aria-selected="'+(v===tab)+'">'+l+"</button>").join("")+"</span>"+
+  (view.name==="market"?'<div class="switches box"><button class="sw" role="switch" data-a="mom" aria-checked="'+S.mom+'"><i></i>'+t("전월비 표시","Show MoM")+'</button><button class="sw" role="switch" data-a="krw" aria-checked="'+(S.krw&&!!FX)+'"'+(FX?"":" disabled")+"><i></i>"+t("원화 표시","Show KRW")+'</button><span class="fx">'+(FX?"USD/KRW "+Math.round(FX.rate).toLocaleString("en-US")+" · "+esc(FX.date):t("환율을 불러오지 못함","FX unavailable"))+"</span></div>":"")+"</div>";
+}
+const footer=()=>"<footer>"+t("출처: 관세청 품목별 국가별 수출입실적(공공데이터포털). 금액은 CIF 과세가격(USD), 국가는 원산지 기준입니다. 병수는 순중량을 1kg=1L로 보고 750ml로 나눈 추정치입니다. 최근 몇 달은 잠정치라 매월 15일 무렵 바뀔 수 있습니다. 원화는 표시된 날짜의 환율(유럽중앙은행 기준)을 전 기간에 똑같이 적용한 참고값입니다.",
+  "Source: Korea Customs Service trade statistics (HS 2204). Values are CIF in USD, by country of origin. Bottles are estimated from net weight (1kg = 1L, 750ml). Recent months are provisional. KRW uses the single ECB rate of the date shown.")+"</footer>";
+
+/* ---------- 시장 개요 ---------- */
+function market(){
+  const p=ytd(),q=prev(p),T=ALL.tot,v=val(T,p),w=val(T,q),m1=T.usd[L],ls=list(ALL,p),top=ls.slice(0,10);
+  const yoy=t("전년비","YoY"),mom=t("전월비","MoM");
+  const mv=top.map(r=>({n:nm(r.c),c:r.c,g:g(r.v.usd,r.q.usd)})).filter(x=>x.g!=null).sort((a,b)=>b.g-a.g);
+  const cs=CATS.map((_,k)=>({k,v:catVal(T,k,p),q:catVal(T,k,q)})),cm=cs.map(x=>({n:cn(x.k),k:x.k,g:g(x.v.usd,x.q.usd)})).filter(x=>x.g!=null).sort((a,b)=>Math.abs(b.g)-Math.abs(a.g))[0];
+  const chip=(l,x,a,val)=>x?'<button class="chip '+(x.g>=0?"up":"down")+'" data-a="'+a+'" data-v="'+val+'"><small>'+(x.g>=0?"▲ ":"▼ ")+l+"</small>"+esc(x.n)+" "+pc(x.g)+"</button>":"";
+  const up=mv[0],dn=mv[mv.length-1];
+  let h='<div class="grid"><div class="card c12 signal"><div><h2>'+t("이번 달 주목 신호","Signals")+'</h2><p class="hint">'+t("상위 10개국 · 누계 전년비 최대 변동","Top 10 origins · largest YTD YoY moves")+"</p></div>"+
+    (up&&up.g>0?chip(t("시장 급등","Top surge"),up,"country",up.c):"")+(dn&&dn.g<0?chip(t("시장 급락","Top drop"),dn,"country",dn.c):"")+(cm?chip(t("카테고리","Category"),cm,"cat",cm.k):"")+"</div>";
+  const kpi=(col,l,s,vv,u,gr,kr,foot)=>'<div class="card kpi c4"><div class="lab"><span class="dot" style="background:var('+col+')"></span>'+l+'</div><p class="hint">'+s+'</p><div class="val">'+vv+'<span class="u">'+u+"</span> "+bd(gr)+"</div>"+(S.krw&&kr?'<div class="krw">'+kr+"</div>":"")+'<p class="hint">'+yoy+"</p>"+(foot||"")+"</div>";
+  h+=kpi("--usd",t("전체 수입시장","Total import market"),t("전체 국가 · CIF 누계","All origins · CIF, YTD"),"$"+(v.usd/1e6).toFixed(1)+"M","USD",g(v.usd,w.usd),fW(v.usd),
+    '<div class="foot"><span>'+t(LM+"월 단월 ",MON[LM-1]+" only ")+"<b>"+fU(m1)+'</b></span><span><span class="bl">'+yoy+"</span>"+bd(g(m1,T.usd[L-12]))+(S.mom?' <span class="bl">'+mom+"</span>"+bd(g(m1,T.usd[L-1])):"")+"</span></div>");
+  h+=kpi("--vol",t("수입 물량","Import volume"),t("750ml 환산 누계","750ml equivalent, YTD"),(v.btl/1e6).toFixed(1)+"M",t("병","btl"),g(v.btl,w.btl),"",
+    '<div class="foot"><span>'+t(LM+"월 단월 ",MON[LM-1]+" only ")+"<b>"+fB(T.kg[L]/BTL)+'</b></span><span><span class="bl">'+yoy+"</span>"+bd(g(T.kg[L],T.kg[L-12]))+(S.mom?' <span class="bl">'+mom+"</span>"+bd(g(T.kg[L],T.kg[L-1])):"")+"</span></div>");
+  const up1=x=>T.kg[x]>0?T.usd[x]/T.kg[x]*BTL:0;
+  h+=kpi("--prc",t("평균 수입단가","Average import price"),t("수입금액 ÷ 병수","value ÷ bottles"),fP(v.prc),t("/병","/btl"),g(v.prc,w.prc),fWp(v.prc),
+    '<div class="foot"><span>'+t(LM+"월 단월 ",MON[LM-1]+" only ")+"<b>"+fP(up1(L))+'</b></span><span><span class="bl">'+yoy+"</span>"+bd(g(up1(L),up1(L-12)))+(S.mom?' <span class="bl">'+mom+"</span>"+bd(g(up1(L),up1(L-1))):"")+"</span></div>");
+  h+='<div class="card c8" id="rankCard">'+ranking(p,ls,v)+"</div>";
+  h+='<div class="card c4"><div class="head"><div><h2>'+t("카테고리 믹스","Category mix")+'</h2><p class="hint">'+t("누계 · 누르면 국가 순위","YTD · click for origin ranking")+"</p></div>"+seg("mix",[["usd",t("금액","Value")],["btl",t("물량","Volume")],["prc",t("단가","Price")]],S.mix)+'</div><div class="chart short" id="ch-mix" style="height:240px"></div>'+
+    cs.map(x=>'<button class="mix'+(S.cat===x.k?" on":"")+'" data-a="cat" data-v="'+x.k+'"><span class="dot" style="background:var(--'+CATS[x.k].id+')"></span>'+cn(x.k)+"<b>"+(S.mix==="prc"?fP(x.v.prc):(v[S.mix]?x.v[S.mix]/v[S.mix]*100:0).toFixed(1)+"%")+"</b>"+bd(g(x.v[S.mix],x.q[S.mix]))+"</button>").join("")+"</div>";
+  h+='<div class="card c12">'+catTable(p,q,ls)+"</div>";
+  h+='<div class="card c12"><div class="head"><div><h2>'+t("월별 수입 추이","Monthly imports")+'</h2><p class="hint" id="trHint"></p></div><div class="tools">'+seg("range",[["6",t("6개월","6M")],["12",t("1년","1Y")],["24",t("2년","2Y")],["60",t("5년","5Y")],["long",t("장기","All")]],S.range)+
+    '<input class="month" type="month" data-c="ra" aria-label="'+t("시작 월","From")+'"><span class="mut">~</span><input class="month" type="month" data-c="rb" aria-label="'+t("끝 월","To")+'"></div></div><div class="chart" id="ch-trend"></div></div>';
+  h+='<div class="card c12">'+bulk(p)+"</div></div>";
+  return h;
+}
+function ranking(p,ls,tot){
+  if(S.cat!=null){const k=S.cat,T=catVal(ALL.tot,k,p),r=ls.map(x=>({c:x.c,v:catVal(x.a,k,p),q:catVal(x.a,k,prev(p))})).filter(x=>x.v.usd>0).sort((a,b)=>b.v.usd-a.v.usd),mx=r[0]?r[0].v.usd:1;
+    return'<div class="head"><div><h2><span class="dot" style="background:var(--'+CATS[k].id+')"></span>'+cn(k)+t(" 순위"," ranking")+'</h2><p class="hint">'+t("누계 수입금액 기준 · 행을 누르면 국가 상세","YTD value · click a row for detail")+'</p></div><button class="box" data-a="cat" data-v="">✕ '+t("전체 보기","Show all")+"</button></div>"+
+      rows(r,(x)=>[x.v.usd/mx,(x.v.usd/T.usd*100).toFixed(1)+"%",fU(x.v.usd),g(x.v.usd,x.q.usd)],"--"+CATS[k].id)}
+  const M=S.rank,col={usd:"--usd",btl:"--vol",prc:"--prc"}[M];
+  let r=ls.filter(x=>x.v.usd>0);
+  if(M==="btl")r=[...r].sort((a,b)=>b.v.btl-a.v.btl);
+  if(M==="prc")r=(S.rankAll?r.filter(x=>x.v.btl>=1000):r.slice(0,10)).sort((a,b)=>b.v.prc-a.v.prc);
+  const mx=r.length?Math.max(...r.map(x=>x.v[M])):1;
+  return'<div class="head"><div><h2>'+t("원산지국별 시장 순위","Market ranking by origin")+'</h2><p class="hint">'+(M==="prc"?(S.rankAll?t("누계 · 1,000병 이상인 나라 · 단가순","YTD · origins with 1,000+ bottles"):t("누계 · 금액 상위 10개국의 병당 단가","YTD · price of the top 10 by value")):t("누계 · 행을 누르면 국가 상세","YTD · click a row for detail"))+"</p></div>"+
+    seg("rank",[["usd",t("금액","Value"),"--usd"],["btl",t("물량","Volume"),"--vol"],["prc",t("단가","Price"),"--prc"]],M)+"</div>"+
+    rows(r,x=>[x.v[M]/mx,M==="prc"?fP(x.v.prc):(x.v[M]/tot[M]*100).toFixed(1)+"%",M==="usd"?fU(x.v.usd):M==="btl"?fB(x.v.btl):fU(x.v.usd),g(x.v[M],x.q[M]),mm(x.a,M),M==="usd"?fW(x.v.usd):M==="prc"?fWp(x.v.prc):""],col);
+}
+function mm(a,M){const f=i=>M==="usd"?a.usd[i]:M==="btl"?a.kg[i]:a.kg[i]>0?a.usd[i]/a.kg[i]:0;return g(f(L),f(L-1))}
+function rows(r,f,col){
+  const show=S.rankAll?r:r.slice(0,10);
+  return show.map((x,i)=>{const[bw,a,b,y,m,kr]=f(x);return'<button class="rk" data-a="country" data-v="'+esc(x.c)+'"><span class="n'+(i<3?" top":"")+'">'+(i+1)+'</span><span class="nm"><span class="cc">'+esc(x.c)+"</span>"+esc(nm(x.c))+'</span><span class="bar"><i style="width:'+Math.max(.5,bw*100).toFixed(1)+"%;background:var("+col+')"></i></span><span class="num"><b style="color:var('+col+')">'+a+"</b><small>"+b+"</small>"+(S.krw&&kr?"<small>"+kr+"</small>":"")+'</span><span class="num"><span class="bl">'+t("전년","YoY")+"</span>"+bd(y)+(S.mom&&m!==undefined?'<br><span class="bl">'+t("전월","MoM")+"</span>"+bd(m):"")+"</span></button>"}).join("")+
+    (r.length>10||S.rankAll?'<button class="link" data-a="rankAll">'+(S.rankAll?t("상위 10개국만 보기","Show top 10"):t("전체 국가 보기","Show all origins"))+"</button>":"");
+}
+/* 국가 × 카테고리 (엑셀 납품본 형식). 합계는 상위 10개국이 아니라 전체 시장 */
+function matrix(p,q,ls,M){
+  const cell=(as,ks)=>{const f=r=>{let u=0,b=0;for(const a of as)for(const k of ks){u+=sum(a.cu[k],r.s,r.e);b+=sum(a.ck[k],r.s,r.e)/BTL}return M==="usd"?u:M==="btl"?b:b>0?u/b:0};const v=f(p),w=f(q);return{v,g:g(v,w)}};
+  const cols=[[2],[0],[1],[3],[0,1,3],[0,1,2,3],[4],[0,1,2,3,4]],line=as=>cols.map(c=>cell(as,c));
+  const top=ls.slice(0,10),rest=ls.slice(10);
+  return{top:top.map(r=>({c:r.c,x:line([r.a])})),rest:rest.length?{n:rest.filter(r=>r.v.usd>0).length,x:line(rest.map(r=>r.a))}:null,tot:line([ALL.tot])};
+}
+function catTable(p,q,ls){
+  const M=S.tbl,X=matrix(p,q,ls,M),T=X.tot[7].v,f=v=>M==="usd"?Math.round(v/1000).toLocaleString("en-US"):M==="btl"?Math.round(v).toLocaleString("en-US"):fP(v);
+  const last=r=>M==="prc"?pc(g(r[7].v,T)):(T?r[7].v/T*100:0).toFixed(1)+"%";
+  const tds=r=>r.map((x,i)=>'<td class="'+(i===4||i===7?"sh":"")+'">'+(x.v?f(x.v):"–")+(x.v?'<small class="'+cls(x.g)+'">'+arrow(x.g)+"</small>":"")+"</td>").join("")+"<td>"+last(r)+'</td>';
+  const H=[["spk",t("스파클링","Sparkling")],["red",t("레드","Red")],["wht",t("화이트","White")],["etc",t("기타","Other")],[null,t("스틸 계","Still total")],[null,t("2L 이하 계","≤2L total")],["over",t("2L 초과","Over 2L")],[null,t("전체","Total")]];
+  return'<div class="head"><div><h2>'+t("국가별 카테고리 표","Origin × category")+'</h2><p class="hint">'+(M==="usd"?t("단위: 천 USD(CIF)","Unit: USD thousand (CIF)"):M==="btl"?t("단위: 750ml 병 환산","Unit: 750ml bottles"):t("단위: USD/병","Unit: USD per bottle"))+t(" · 금액 상위 10개국 · 누계 · 아래 ▲▼는 전년비(%)"," · top 10 by value · YTD · ▲▼ = YoY %")+"</p></div>"+seg("tbl",[["btl",t("물량","Volume"),"--vol"],["usd",t("금액","Value"),"--usd"],["prc",t("평균단가","Avg. price"),"--prc"]],M)+'</div><div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">'+t("원산지","Origin")+"</th>"+H.map(([c,l])=>"<th>"+(c?'<span class="dot" style="background:var(--'+c+')"></span>':"")+l+"</th>").join("")+"<th>"+(M==="prc"?t("시장 평균비","vs market"):t("점유율","Share"))+"</th></tr></thead><tbody>"+
+    X.top.map((r,i)=>'<tr class="go" data-a="country" data-v="'+esc(r.c)+'"><td class="l mut">'+(i+1)+'</td><td class="l"><span class="cc">'+esc(r.c)+"</span> <b>"+esc(nm(r.c))+"</b></td>"+tds(r.x)+"</tr>").join("")+
+    (X.rest?'<tr><td></td><td class="l mut">'+t("그 외 "+X.rest.n+"개국",X.rest.n+" others")+"</td>"+tds(X.rest.x)+"</tr>":"")+'<tr class="tot"><td></td><td class="l">'+t("전체 시장","Total market")+"</td>"+tds(X.tot)+"</tr></tbody></table></div>";
+}
+let BULK=null;
+function bulk(p){
+  if(!BULK){BULK={"220422":new Map(),"220429":new Map()};for(const r of ROWS){const m=BULK[r.h.slice(0,6)];if(!m)continue;let a=m.get(r.c);if(!a)m.set(r.c,a={u:new Float64Array(LAST+1),k:new Float64Array(LAST+1)});a.u[r.m]+=r.usd;a.k[r.m]+=r.kg}}
+  const o={};for(const h of S.bulk==="all"?["220422","220429"]:[S.bulk])for(const[c,a]of BULK[h]){const x=o[c]||(o[c]={c,u:0,b:0});x.u+=sum(a.u,p.s,p.e);x.b+=sum(a.k,p.s,p.e)/BTL}
+  const r=Object.values(o).filter(x=>x.b>0).sort((a,b)=>b.b-a.b),B=r.reduce((s,x)=>s+x.b,0),U=r.reduce((s,x)=>s+x.u,0),mx=r[0]?r[0].b:1;
+  return'<div class="head"><div><h2>'+t("벌크 와인","Bulk wine")+'</h2><p class="hint">'+{all:t("HS 220422+220429 · 2L 초과 전체","HS 220422+220429 · all over 2L"),"220422":t("HS 220422 · 2~10L (BIB·소형)","HS 220422 · 2–10L (BIB)"),"220429":t("HS 220429 · 10L 초과 (대형 벌크)","HS 220429 · over 10L")}[S.bulk]+t(" · 물량순 상위 10개국 · 합계 "," · top 10 by volume · total ")+"<b>"+fB(B)+"</b> · "+fU(U)+"</p></div>"+
+    seg("bulk",[["all",t("전체 2L↑","All >2L")],["220422","2~10L"],["220429",t("10L 초과",">10L")]],S.bulk)+"</div>"+
+    (r.slice(0,10).map((x,i)=>'<button class="rk bulk" data-a="country" data-v="'+esc(x.c)+'"><span class="n">'+(i+1)+'</span><span class="nm"><span class="cc">'+esc(x.c)+"</span>"+esc(nm(x.c))+'</span><span class="bar"><i style="width:'+Math.max(.5,x.b/mx*100).toFixed(1)+'%;background:var(--vol)"></i></span><span class="num">'+(x.b/B*100).toFixed(1)+'%</span><span class="num"><b style="color:var(--vol);font-size:13.5px">'+fB(x.b)+"</b><small>"+fU(x.u)+'</small></span><span class="num"><b style="color:var(--prc);font-size:13.5px">'+fP(x.u/x.b)+"</b><small>"+(S.krw?fWp(x.u/x.b):t("/병","/btl"))+"</small></span></button>").join("")||'<p class="hint">'+t("해당 기간 수입 없음","No imports in this period")+"</p>");
+}
+function trendRange(){
+  if(S.range==="custom")return[S.ra,S.rb];
+  return S.range==="long"?[0,L]:[Math.max(0,L-S.range+1),L];
+}
+function marketCharts(){
+  const p=ytd(),T=ALL.tot,v=val(T,p),o=base(),M=S.mix==="prc"?"usd":S.mix,still=[0,1,3].reduce((s,k)=>s+catVal(T,k,p)[M],0);
+  const c=draw("ch-mix",Object.assign(o,{legend:{show:false},tooltip:Object.assign(o.tooltip,{trigger:"item",formatter:s=>{const x=catVal(T,s.data.k,p);return"<b>"+esc(s.name)+"</b>"+tr(css("--usd"),t("금액","Value"),fU(x.usd))+tr(css("--vol"),t("물량","Volume"),fB(x.btl))+tr(css("--prc"),t("단가","Price"),fP(x.prc))}}),
+    title:{text:S.mix==="prc"?fP(v.prc):(v[M]?still/v[M]*100:0).toFixed(0)+"%",subtext:S.mix==="prc"?t("평균 단가","Avg. price"):t("스틸","Still"),left:"center",top:"38%",itemGap:2,textStyle:{fontSize:21,fontWeight:800,color:css("--ink")},subtextStyle:{color:css("--muted"),fontSize:11}},
+    series:[{type:"pie",radius:["62%","94%"],label:{show:false},itemStyle:{borderColor:css("--surface"),borderWidth:2},data:CATS.map((_,k)=>({name:cn(k),k,value:catVal(T,k,p)[M],itemStyle:{color:cc(k)}}))}]}));
+  if(c)c.on("click",e=>act("cat",e.data.k));
+  const[a,b]=trendRange(),xs=[],ys=[],ma=[];for(let i=a;i<=b;i++){xs.push(ym(i));ys.push(T.usd[i]);ma.push(i>=11?sum(T.usd,i-11,i)/12:null)}
+  document.querySelectorAll("input[type=month]").forEach(e=>{e.min=iso(0);e.max=iso(LAST);e.value=iso(e.dataset.c==="ra"?a:b)});
+  $("trHint").textContent=ym(a)+" ~ "+ym(b)+(S.range==="custom"?t(" · 직접 지정"," · custom"):"");
+  const o2=base(),long=b-a>=24;
+  draw("ch-trend",Object.assign(o2,{legend:long?Object.assign(o2.legend,{data:[t("월별","Monthly"),t("12개월 평균","12M average")]}):{show:false},
+    tooltip:Object.assign(o2.tooltip,{formatter:s=>{const i=a+s[0].dataIndex;return"<b>"+ym(i)+"</b>"+tr(css("--usd"),t("수입금액","Value"),fU(T.usd[i]))+(S.krw&&FX?tr(css("--prc"),t("원화 환산","KRW"),fW(T.usd[i])):"")+tr(css("--vol"),t("물량","Volume"),fB(T.kg[i]/BTL))+(i>=12?tr(css("--muted"),t("전년 같은 달 대비","YoY"),pc(g(T.usd[i],T.usd[i-12]))):"")}}),
+    xAxis:cat(xs,{boundaryGap:false}),yAxis:num(fU,{scale:true}),
+    series:[{name:t("월별","Monthly"),type:"line",data:ys,color:css("--usd"),showSymbol:ys.length<=24,symbol:"circle",symbolSize:6,lineStyle:{width:long?1.3:2.2},areaStyle:{color:css("--usd"),opacity:.09}},
+      ...(long?[{name:t("12개월 평균","12M average"),type:"line",data:ma,color:css("--brand"),showSymbol:false,lineStyle:{width:2.4}}]:[])]}));
 }
 
-/* ---------- data ---------- */
-function aggregate(){
-  const byC=new Map(),tot={usd:new Float64Array(M),kg:new Float64Array(M)};
-  for(const r of ROWS){if(!S.sel.has(r.h))continue;
-    let a=byC.get(r.c);if(!a){a={usd:new Float64Array(M),kg:new Float64Array(M)};byC.set(r.c,a)}
-    a.usd[r.m]+=r.usd;a.kg[r.m]+=r.kg;tot.usd[r.m]+=r.usd;tot.kg[r.m]+=r.kg}
-  S.agg={byC,tot};
+/* ---------- 국가 상세 ---------- */
+function country(c,from){
+  const back='<button class="back" data-a="tab" data-v="'+from+'">← '+{market:t("시장 개요","Market"),deep:t("심층 분석","Analysis"),map:t("지도","Map")}[from]+"</button>";
+  const a=ALL.by.get(c);if(!a)return back;
+  const p=ytd(),q=prev(p),v=val(a,p),w=val(a,q),T=val(ALL.tot,p),W=val(ALL.tot,q),ls=list(ALL,p).filter(x=>x.v.usd>0),rk=ls.findIndex(x=>x.c===c)+1;
+  if(!v.usd)return back+'<div class="card"><h2>'+esc(nm(c))+'</h2><p class="hint">'+t("이 기간에는 수입이 없습니다.","No imports in this period.")+"</p></div>";
+  const sh=k=>v[k]/T[k],shp=k=>W[k]?w[k]/W[k]:0;
+  const cs=CATS.map((_,k)=>({k,x:catVal(a,k,p).usd})),mc=[...cs].sort((x,y)=>y.x-x.x)[0];
+  const pp=k=>{const d=(sh(k)-shp(k))*100;return'<span class="bd '+(Math.abs(d)<.05?"":d>0?"up":"down")+'">'+(d>0?"+":"")+d.toFixed(1)+"%p</span>"};
+  const K=(col,l,vv,b1,l2,b2)=>'<div class="card kpi c4"><div class="lab"><span class="dot" style="background:var('+col+')"></span>'+l+'</div><div class="val" style="color:var('+col+')">'+vv+" "+b1+'</div><div class="foot"><span>'+l2+'</span><span><span class="bl">'+t("전년비","YoY")+"</span>"+bd(b2)+"</span></div></div>";
+  const vs=g(v.prc,T.prc),p3={s:p.s-36,e:p.e-36},o3=val(a,p3).usd,cg=o3>0?Math.pow(v.usd/o3,1/3)-1:null;
+  return back+'<div class="grid"><div class="card c12" style="display:flex;gap:14px;align-items:center"><span class="cc" style="font-size:13px;padding:6px 10px">'+esc(c)+'</span><div><h2 style="font-size:21px;font-weight:800">'+esc(nm(c))+'</h2><p class="hint">'+t("금액 순위 ","Value rank ")+"#"+rk+" · "+t(LY+"년 1~"+LM+"월 누계","YTD "+MON[LM-1]+" "+LY)+"</p></div></div>"+
+    K("--usd",t("금액 점유율","Value share"),(sh("usd")*100).toFixed(1)+"%",pp("usd"),t("수입금액 ","Value ")+"<b>"+fU(v.usd)+"</b>",g(v.usd,w.usd))+
+    K("--vol",t("물량 점유율","Volume share"),(sh("btl")*100).toFixed(1)+"%",pp("btl"),t("물량 ","Volume ")+"<b>"+fB(v.btl)+"</b>",g(v.btl,w.btl))+
+    K("--prc",t("평균 수입단가","Average price"),fP(v.prc),"",t("시장 평균 ","Market ")+"<b>"+fP(T.prc)+"</b>",g(v.prc,w.prc))+
+    '<div class="card c12"><div class="head"><h2>'+esc(nm(c))+t(" 요약"," summary")+'</h2><p class="hint">'+t("정해진 규칙으로 만든 자동 문구","Rule-based text")+'</p></div><div class="ins">'+
+    "<div><b style='color:var(--usd)'>"+t("시장 지위","Position")+"</b>"+t("수입시장 "+rk+"위 · 점유율 "+(sh("usd")*100).toFixed(1)+"%","No. "+rk+" · "+(sh("usd")*100).toFixed(1)+"% share")+"</div>"+
+    "<div><b style='color:var(--prc)'>"+(vs>.15?t("고가 원산지","Premium origin"):vs<-.15?t("저가 원산지","Value origin"):t("평균 가격대","Mid-price origin"))+"</b>"+t("병당 "+fP(v.prc)+" · 시장 평균 대비 "+pc(vs,0),fP(v.prc)+"/btl · "+pc(vs,0)+" vs market")+"</div>"+
+    "<div><b style='color:var(--"+CATS[mc.k].id+")'>"+t("주력 카테고리","Main category")+"</b>"+cn(mc.k)+" "+(mc.x/v.usd*100).toFixed(0)+"%</div>"+
+    "<div><b style='color:var(--vol)'>"+t("3년 흐름","3-year trend")+"</b>"+(cg==null?t("3년 전 수입 없음","No imports 3 years ago"):t("연평균 "+pc(cg)+" (3년 전 "+fU(o3)+")",pc(cg)+" CAGR (from "+fU(o3)+")"))+"</div></div></div>"+
+    '<div class="card c5"><h2 style="margin-bottom:10px">'+t("카테고리 구성","Category mix")+"</h2>"+cs.map(x=>'<div style="margin:11px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span><span class="dot" style="background:var(--'+CATS[x.k].id+')"></span>'+cn(x.k)+"</span><span><span class='mut'>"+fU(x.x)+"</span> <b>"+(x.x/v.usd*100).toFixed(0)+'%</b></span></div><span class="bar"><i style="width:'+(x.x/v.usd*100).toFixed(1)+"%;background:var(--"+CATS[x.k].id+')"></i></span></div>').join("")+"</div>"+
+    '<div class="card c7"><h2>'+t("월별 수입금액","Monthly value")+'</h2><div class="chart" id="ch-c1" style="height:280px"></div></div>'+
+    '<div class="card c12"><h2>'+t("장기 흐름","Long-term trend")+'</h2><p class="hint">'+t("최근 12개월 합계(금액)와 병당 단가","Rolling 12-month value and price per bottle")+'</p><div class="chart" id="ch-c2"></div></div></div>';
 }
-function periods(){
-  const o=[{id:"r12",label:"최근 12개월 ("+fmtYM(L-11)+"~"+fmtYM(L)+")",s:L-11,e:L}];
-  if(LM<12)o.push({id:"ytd",label:LY+"년 누적 (1~"+LM+"월)",s:mi(LY,1),e:L});
-  for(let y=LM===12?LY:LY-1;y>=2001;y--)o.push({id:"y"+y,label:y+"년",s:mi(y,1),e:mi(y,12)});
-  return o;
+function countryCharts(c){
+  const a=ALL.by.get(c);if(!a||!$("ch-c1"))return;const o=base(),mo=[...Array(12)].map((_,i)=>monN(i+1)),yv=(y,e)=>[...Array(12)].map((_,i)=>{const x=mi(y,i+1);return x<0||x>e?null:a.usd[x]});
+  draw("ch-c1",Object.assign(o,{legend:Object.assign(o.legend,{left:"auto",right:0}),tooltip:Object.assign(o.tooltip,{valueFormatter:v=>v==null?"–":fU(v)}),xAxis:cat(mo,{boundaryGap:false}),yAxis:num(fU),
+    series:[{name:String(LY),type:"line",data:yv(LY,L),color:css("--usd"),symbol:"circle",symbolSize:7,lineStyle:{width:2.4},areaStyle:{opacity:.07}},{name:String(LY-1),type:"line",data:yv(LY-1,LAST),color:css("--muted"),showSymbol:false,lineStyle:{width:1.8,type:"dashed"}}]}));
+  const xs=[],u=[],r=[];for(let i=11;i<=L;i++){const s=sum(a.usd,i-11,i),k=sum(a.kg,i-11,i)/BTL;xs.push(ym(i));u.push(s);r.push(k>0?s/k:null)}
+  const o2=base(),A=t("12개월 금액","12M value"),B=t("병당 단가","Price per bottle");
+  draw("ch-c2",Object.assign(o2,{grid:{left:58,right:52,top:34,bottom:30},tooltip:Object.assign(o2.tooltip,{formatter:s=>"<b>"+s[0].axisValue+"</b>"+s.map(z=>tr(z.color,z.seriesName,z.value==null?"–":z.seriesName===A?fU(z.value):fP(z.value))).join("")}),
+    xAxis:cat(xs,{boundaryGap:false}),yAxis:[num(fU),num(v=>"$"+v,{splitLine:{show:false}})],
+    series:[{name:A,type:"line",data:u,color:css("--usd"),showSymbol:false,lineStyle:{width:2.2},areaStyle:{opacity:.07}},{name:B,type:"line",yAxisIndex:1,data:r,color:css("--prc"),showSymbol:false,lineStyle:{width:2}}]}));
 }
-const P=()=>periods().find(p=>p.id===S.period);
-function countryTable(p){
-  const out=[];
-  for(const[c,a]of S.agg.byC){
-    const cur={usd:sum(a.usd,p.s,p.e),kg:sum(a.kg,p.s,p.e)},prv={usd:sum(a.usd,p.s-12,p.e-12),kg:sum(a.kg,p.s-12,p.e-12)};
-    if(cur.usd+cur.kg+prv.usd+prv.kg===0)continue;
-    out.push({c,name:NAMES[c]||c,cur,prv});
+
+/* ---------- 지도 ---------- */
+const mapView=()=>'<div class="card"><div class="head"><div><h2>'+t("한국 와인 수입시장 지도","Korea wine import map")+'</h2><p class="hint">'+t(LY+"년 1~"+LM+"월 누계 금액 점유율 · 진할수록 큰 시장 · 나라를 누르면 상세","YTD "+MON[LM-1]+" "+LY+" value share · darker = larger · click for detail")+'</p></div></div><div style="position:relative"><div class="chart map" id="ch-map"></div><div class="mapbtn"><button data-a="zoom" data-v="1.5" aria-label="'+t("확대","Zoom in")+'">+</button><button data-a="zoom" data-v="0.667" aria-label="'+t("축소","Zoom out")+'">−</button><button data-a="zoom" data-v="0" aria-label="'+t("처음 크기","Reset")+'">⟲</button></div></div></div>';
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mixc=(x)=>{const a=rgb(css("--heat0")),b=rgb(css("--heat1"));return"rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*x)).join(",")+")"};
+async function mapChart(){
+  if(!WORLD){try{const r=await fetch("https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/json/world.json");if(!r.ok)throw 0;echarts.registerMap("world",await r.json());WORLD=1}catch(e){const el=$("ch-map");if(el)el.innerHTML='<p style="padding:120px 0;text-align:center">'+t("지도를 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.","Could not load the map.")+"</p>";return}}
+  if(route().name!=="map"||!$("ch-map")||echarts.getInstanceByDom($("ch-map")))return;
+  const p=ytd(),T=val(ALL.tot,p).usd,ls=list(ALL,p).filter(x=>x.v.usd>0),mx=ls[0]?ls[0].v.usd:1,by={};
+  ls.forEach(x=>{if(MAPNAME[x.c])by[MAPNAME[x.c]]=x});
+  const tip=x=>"<b>"+esc(nm(x.c))+"</b>"+tr(css("--usd"),t("점유율","Share"),(x.v.usd/T*100).toFixed(1)+"%")+tr(css("--usd"),t("금액","Value"),fU(x.v.usd))+tr(css("--prc"),t("단가","Price"),fP(x.v.prc))+tr(css("--muted"),t("전년비","YoY"),pc(g(x.v.usd,x.q.usd)));
+  const o=base(),c=draw("ch-map",{textStyle:o.textStyle,tooltip:Object.assign(o.tooltip,{trigger:"item",formatter:s=>{const x=s.data&&s.data.x||by[s.name];return x?tip(x):""}}),
+    geo:{map:"world",roam:"move",zoom:mapZoom,center:mapZoom===1?null:[8,45],top:10,bottom:10,left:10,right:10,scaleLimit:{min:1,max:12},boundingCoords:[[-170,78],[180,-56]],itemStyle:{areaColor:css("--land"),borderColor:css("--sea"),borderWidth:.6},label:{show:false},emphasis:{label:{show:false},itemStyle:{areaColor:css("--prc")}},select:{disabled:true},tooltip:{show:true},
+      regions:Object.entries(by).map(([n,x])=>({name:n,itemStyle:{areaColor:mixc(.12+.88*Math.sqrt(x.v.usd/mx))}}))},
+    series:[{type:"scatter",coordinateSystem:"geo",symbolSize:7,itemStyle:{color:"#fff",borderColor:"#101828",borderWidth:1.4},labelLayout:{moveOverlap:"shiftY"},
+      data:ls.slice(0,10).filter(x=>PINS[x.c]).map(x=>({name:MAPNAME[x.c],x,value:PINS[x.c].slice(0,2),label:{show:true,position:PINS[x.c][2],distance:6,formatter:x.c+" "+(x.v.usd/T*100).toFixed(1)+"%",fontSize:12,fontWeight:700,color:css("--ink"),textBorderColor:css("--surface"),textBorderWidth:3}}))}]});
+  c.on("click",e=>{const x=e.data&&e.data.x||by[e.name];if(x)act("country",x.c)});
+}
+
+/* ---------- 심층 분석 ---------- */
+const DP=()=>S.dp==="ytd"?ytd():{s:L-11,e:L};
+const dv=(a,i,j)=>S.dm==="usd"?sum(a.usd,i,j):sum(a.kg,i,j)/BTL,df=v=>S.dm==="usd"?fU(v):fB(v);
+const card=(c,h,s,b)=>'<div class="card '+c+'"><h2>'+h+'</h2><p class="hint" style="margin-bottom:8px">'+s+"</p>"+b+"</div>",ch=(id,k="")=>'<div class="chart '+k+'" id="'+id+'"></div>';
+function deep(){
+  const p=DP(),n=S.sel.size;
+  let h='<div class="card" style="margin-bottom:16px;padding:12px 16px"><div class="tools" style="gap:12px">'+seg("sub",[["rk",t("국가 순위","Ranking")],["yr",t("연도별","Yearly")],["pr",t("단가","Price")],["kd",t("종류","Types")],["op",t("기회 국가","Opportunity")],["ss",t("계절성","Seasonality")]],S.sub)+
+    seg("dm",[["usd",t("금액","Value")],["btl",t("물량","Volume")]],S.dm)+seg("dp",[["ytd",t("누계","YTD")],["r12",t("최근 12개월","Last 12M")]],S.dp)+
+    '<details class="pick" id="pick"><summary class="box">'+(n===HS.length?t("품목 전체","All products"):t("품목 "+n+"개",n+" products"))+' ▾</summary><div class="pop">'+HS.map(c=>'<label><input type="checkbox" data-c="hs" value="'+c+'"'+(S.sel.has(c)?" checked":"")+">"+t(HSN[c][0],HSN[c][1])+' <span class="mut">'+c+"</span></label>").join("")+'<button data-a="hsAll">'+t("전체","All")+'</button><button data-a="hsBottle">'+t("병 와인만","Bottled only")+"</button></div></details>"+
+    '<span class="hint">'+ym(p.s)+" ~ "+ym(p.e)+t(" · 비교 "," · vs ")+ym(p.s-12)+" ~ "+ym(p.e-12)+'</span></div></div><div class="grid">';
+  const ls=list(FIL,p),tot=val(FIL.tot,p),M=S.dm;
+  if(S.sub==="rk"){
+    const order=k=>{const o={};[...ls].filter(x=>x[k][M]>0).sort((a,b)=>b[k][M]-a[k][M]).forEach((x,i)=>o[x.c]=i+1);return o},rc=order("v"),rp=order("q");
+    const r=ls.filter(x=>x.v[M]>0).sort((a,b)=>b.v[M]-a.v[M]);
+    h+=card("c12",t("전체 국가 순위","All origins"),t("▲▼는 1년 전 같은 기간과 비교한 순위 변화 · 행을 누르면 국가 상세","▲▼ = rank change vs a year ago · click for detail"),'<div class="scroll" style="max-height:480px"><table><thead><tr><th class="l">'+t("순위","Rank")+'</th><th class="l">'+t("국가","Origin")+"</th><th>"+[t("금액","Value"),t("증감","YoY"),t("물량","Volume"),t("증감","YoY"),t("점유율","Share"),t("단가","Price"),t("증감","YoY")].join("</th><th>")+"</th></tr></thead><tbody>"+
+      r.map(x=>{const d=rp[x.c]?rp[x.c]-rc[x.c]:null,G=k=>{const y=g(x.v[k],x.q[k]);return'<td class="'+cls(y)+'">'+pc(y)+"</td>"};return'<tr class="go" data-a="country" data-v="'+esc(x.c)+'"><td class="l"><b>'+rc[x.c]+"</b> "+(d==null?'<span class="bd">'+t("신규","New")+"</span>":d?'<small style="display:inline" class="'+(d>0?"up":"down")+'">'+(d>0?"▲":"▼")+Math.abs(d)+"</small>":"")+'</td><td class="l">'+esc(nm(x.c))+"</td><td>"+fU(x.v.usd)+"</td>"+G("usd")+"<td>"+fB(x.v.btl)+"</td>"+G("btl")+"<td>"+(x.v[M]/tot[M]*100).toFixed(1)+"%</td><td>"+fP(x.v.prc)+"</td>"+G("prc")+"</tr>"}).join("")+"</tbody></table></div>")+
+      card("c12",t("상위 8개국 순위 변화","Rank history, top 8"),t("연도별 순위입니다. "+LY+"년은 1~"+LM+"월 기준입니다.","Yearly rank; "+LY+" is Jan–"+MON[LM-1]+"."),ch("d1","tall"));
+  }else if(S.sub==="yr")h+=card("c6",t("연도별 수입","Yearly imports"),t(LY+"년은 1~"+LM+"월 누계입니다.",LY+" is Jan–"+MON[LM-1]+"."),ch("d1"))+card("c6",t("전년 대비 성장률","YoY growth"),t(LY+"년은 전년 같은 기간과 비교했습니다.",LY+" compares the same months."),ch("d2"));
+  else if(S.sub==="pr")h+=card("c12",t("연도별 병당 단가","Price per bottle by year"),t("시장 전체(점선)와 금액 상위 5개국","Market (dashed) and top 5 by value"),ch("d1","tall"))+card("c6",t("국가별 단가","Price by origin"),t("금액 상위 20개국 · 점선은 시장 평균","Top 20 by value · dashed = market average"),ch("d2","tall"))+card("c6",t("물량과 단가의 변화","Volume vs price change"),t("전년비 물량(가로)과 단가(세로) · 오른쪽 위는 둘 다 성장","YoY volume (x) and price (y)"),ch("d3","tall"));
+  else if(S.sub==="kd"){
+    const hs={};HS.forEach(c=>hs[c]={u:0,b:0,pu:0,pb:0,by:{}});for(const r of ROWS){if(!S.sel.has(r.h))continue;const x=hs[r.h];if(r.m>=p.s&&r.m<=p.e){x.u+=r.usd;x.b+=r.kg/BTL;x.by[r.c]=(x.by[r.c]||0)+(M==="usd"?r.usd:r.kg/BTL)}else if(r.m>=p.s-12&&r.m<=p.e-12){x.pu+=r.usd;x.pb+=r.kg/BTL}}
+    const key=M==="usd"?"u":"b",G=y=>'<td class="'+cls(y)+'">'+pc(y)+"</td>";
+    h+=card("c12",t("연도별 종류 구성","Category mix by year"),t(LY+"년은 1~"+LM+"월 누계입니다.",LY+" is Jan–"+MON[LM-1]+"."),ch("d1","tall"))+card("c12",t("HS 10단위 세부 품목","HS 10-digit products"),t("선택 기간 기준","Selected period"),'<div class="scroll"><table><thead><tr><th class="l">HS</th><th class="l">'+t("품목","Product")+"</th><th>"+[t("금액","Value"),t("증감","YoY"),t("물량","Volume"),t("증감","YoY"),t("비중","Share"),t("단가","Price")].join("</th><th>")+'</th><th class="l">'+t("주요 국가","Main origins")+"</th></tr></thead><tbody>"+
+      HS.filter(c=>S.sel.has(c)).sort((a,b)=>hs[b][key]-hs[a][key]).map(c=>{const x=hs[c];return'<tr><td class="l mut">'+c+'</td><td class="l">'+t(HSN[c][0],HSN[c][1])+"</td><td>"+fU(x.u)+"</td>"+G(g(x.u,x.pu))+"<td>"+fB(x.b)+"</td>"+G(g(x.b,x.pb))+"<td>"+(tot[M]?x[key]/tot[M]*100:0).toFixed(1)+"%</td><td>"+fP(x.b?x.u/x.b:0)+'</td><td class="l mut">'+(Object.entries(x.by).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([c2,v])=>esc(nm(c2))+" "+(v/x[key]*100).toFixed(0)+"%").join(", ")||"–")+"</td></tr>"}).join("")+"</tbody></table></div>");
+  }else if(S.sub==="op"){
+    const O=opp(p),al=[];for(const[c,a]of FIL.by){if(dv(a,L-11,L)<O.min*2)continue;const x=dv(a,L-2,L),y=dv(a,L-14,L-12),z=g(x,y);if(z!=null&&Math.abs(z)>=.3)al.push({c,x,y,z})}al.sort((a,b)=>Math.abs(b.z)-Math.abs(a.z));
+    h+=card("c12",t("점유율과 3년 성장률","Share vs 3-year growth"),t("가로는 점유율(로그 눈금), 세로는 3년 연평균 성장률, 크기는 규모입니다. "+df(O.min)+" 이상만 넣었습니다. 왼쪽 위가 신규 소싱 후보입니다.","x = share (log), y = 3-year CAGR, size = scale; min "+df(O.min)+"."),ch("d1","tall"))+
+      card("c6",t("빠르게 크는 나라","Fastest growing"),t("3년 연평균 성장률순","By 3-year CAGR"),'<div class="scroll"><table><thead><tr><th class="l">'+t("국가","Origin")+"</th><th>"+[t("규모","Size"),t("점유율","Share"),t("3년 성장률","3Y CAGR"),t("3년 전","3Y ago")].join("</th><th>")+"</th></tr></thead><tbody>"+[...O.r].sort((a,b)=>(b.cg==null?9:b.cg)-(a.cg==null?9:a.cg)).slice(0,12).map(x=>'<tr class="go" data-a="country" data-v="'+esc(x.c)+'"><td class="l">'+esc(nm(x.c))+"</td><td>"+df(x.v)+"</td><td>"+(x.s*100).toFixed(2)+'%</td><td class="'+cls(x.cg)+'">'+(x.cg==null?t("신규","New"):pc(x.cg))+"</td><td>"+(x.o?df(x.o):"–")+"</td></tr>").join("")+"</tbody></table></div>")+
+      card("c6",t("최근 급변 신호","Recent swings"),t("최근 3개월("+ym(L-2)+"~"+ym(L)+")이 1년 전 같은 기간보다 30% 넘게 바뀐 나라","Last 3 months changed over 30% YoY"),'<div class="scroll"><table><thead><tr><th class="l">'+t("국가","Origin")+"</th><th>"+[t("최근 3개월","Last 3M"),t("1년 전","Year ago"),t("증감","YoY")].join("</th><th>")+"</th></tr></thead><tbody>"+(al.slice(0,12).map(x=>'<tr class="go" data-a="country" data-v="'+esc(x.c)+'"><td class="l">'+esc(nm(x.c))+"</td><td>"+df(x.x)+"</td><td>"+df(x.y)+'</td><td class="'+cls(x.z)+'">'+pc(x.z)+"</td></tr>").join("")||'<tr><td colspan="4" class="l mut">'+t("해당 없음","None")+"</td></tr>")+"</tbody></table></div>");
+  }else{
+    if(S.heat&&!FIL.by.has(S.heat))S.heat="";
+    h+='<div class="card c12"><div class="head"><div><h2>'+t("월 × 연도 히트맵","Month × year heatmap")+'</h2><p class="hint">'+t("진할수록 그 달 수입이 많습니다.","Darker = larger imports.")+'</p></div><select class="box" data-c="heat" aria-label="'+t("국가","Origin")+'"><option value="">'+t("전체 시장","Total market")+"</option>"+ls.filter(x=>x.v.usd>0||x.c===S.heat).map(x=>'<option value="'+esc(x.c)+'"'+(x.c===S.heat?" selected":"")+">"+esc(nm(x.c))+"</option>").join("")+"</select></div>"+ch("d1","tall")+"</div>"+card("c12",t("월별 평균 비중","Average monthly share"),t("최근 5개 완결 연도 기준 · 점선은 균등(8.3%)","Last 5 full years · dashed = even split (8.3%)"),ch("d2","short"));
   }
-  return out;
+  return h+"</div>";
 }
-function yearsRange(){const ys=[];for(let y=2000;y<=LY;y++)ys.push(y);return ys}
-const yLabel=y=>y===LY&&LM<12?y+" (1~"+LM+"월)":String(y);
-
-/* ---------- chart helpers ---------- */
-function baseOpt(){
-  const ink2=css("--ink2"),muted=css("--muted"),grid=css("--grid"),axis=css("--axis");
-  return{
-    textStyle:{fontFamily:'system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif',color:ink2},
-    animationDuration:300,
-    grid:{left:56,right:24,top:28,bottom:36,containLabel:false},
-    tooltip:{trigger:"axis",backgroundColor:css("--surface"),borderColor:css("--border"),textStyle:{color:css("--ink"),fontSize:12},
-      axisPointer:{type:"line",lineStyle:{color:axis}},confine:true},
-    legend:{top:0,left:0,itemWidth:14,itemHeight:3,icon:"roundRect",textStyle:{color:ink2,fontSize:12}},
-    _ax:{axisLine:{lineStyle:{color:axis}},axisTick:{show:false},axisLabel:{color:muted,fontSize:11},splitLine:{lineStyle:{color:grid}}}
-  };
-}
-function ax(o,extra){return Object.assign({},o._ax,extra||{})}
-function draw(id,opt){
-  let c=charts[id];if(!c){c=echarts.init($(id),null,{renderer:"svg"});charts[id]=c}
-  delete opt._ax;c.setOption(opt,true);
-}
-const tipRow=(color,name,val)=>'<div style="display:flex;gap:8px;justify-content:space-between"><span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+color+';margin-right:6px"></span>'+esc(name)+'</span><b>'+val+"</b></div>";
-const RANGES=[[24,"2년"],[36,"3년"],[60,"5년"],[120,"10년"],[0,"전체"]];
-function rangeStart(first){return S.range?Math.max(first,M-S.range):first}
-function buildRangeSegs(){
-  document.querySelectorAll(".rangeSeg").forEach(seg=>{
-    seg.innerHTML=RANGES.map(([n,l])=>'<button type="button" data-r="'+n+'" aria-pressed="'+(n===S.range)+'">'+l+"</button>").join("");
-    seg.onclick=e=>{const b=e.target.closest("button");if(!b)return;S.range=+b.dataset.r;
-      document.querySelectorAll(".rangeSeg button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.r===S.range));
-      if(S.tab==="ov")renderOV();else renderCountry()}});
-}
-function rolling(arr,n){const o=new Array(arr.length).fill(null);let s=0;for(let i=0;i<arr.length;i++){s+=arr[i];if(i>=n)s-=arr[i-n];if(i>=n-1)o[i]=s/n}return o}
-
-/* ---------- tab: overview ---------- */
-function renderOV(){
-  const p=P(),t=S.agg.tot;
-  const cu=sum(t.usd,p.s,p.e),pu=sum(t.usd,p.s-12,p.e-12),ck=sum(t.kg,p.s,p.e),pk=sum(t.kg,p.s-12,p.e-12);
-  $("k-usd").textContent=fUSD(cu);$("k-usd-d").innerHTML=dHtml(growth(cu,pu),"전년 같은 기간 대비");
-  $("k-kg").textContent=fKG(ck);$("k-kg-d").innerHTML=dHtml(growth(ck,pk),"전년 같은 기간 대비");
-  $("k-up").textContent=fUP(cu/ck);$("k-up-d").innerHTML=dHtml(growth(cu/ck,pk>0?pu/pk:0),"전년 같은 기간 대비");
-  const ct=countryTable(p),n=ct.filter(r=>r.cur.usd>0).length,np=ct.filter(r=>r.prv.usd>0).length;
-  $("k-n").textContent=n+"개국";$("k-n-d").textContent="전년 같은 기간 "+np+"개국";
-
-  const o=baseOpt(),arr=Array.from(t[S.metric]),xs=arr.map((_,i)=>fmtYM(i)),roll=rolling(arr,12);
-  const start=rangeStart(0);
-  draw("ch-month",Object.assign(o,{
-    legend:Object.assign(o.legend,{data:["월별","12개월 이동평균"]}),
-    grid:Object.assign(o.grid,{bottom:64}),
-    tooltip:Object.assign(o.tooltip,{formatter:ps=>{const i=ps[0].dataIndex;let h="<b>"+xs[i]+"</b>";ps.forEach(s=>{if(s.value!=null)h+=tipRow(s.color,s.seriesName,fM(s.value))});
-      const yo=i>=12&&arr[i-12]>0?arr[i]/arr[i-12]-1:null;return h+'<div style="color:'+css("--muted")+'">전년 같은 달 대비 '+fPct(yo)+"</div>"}}),
-    xAxis:ax(o,{type:"category",data:xs,splitLine:{show:false}}),
-    yAxis:ax(o,{type:"value",scale:true,axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
-    dataZoom:[{type:"slider",startValue:start,endValue:M-1,height:18,bottom:8,borderColor:css("--border"),textStyle:{color:css("--muted")}},{type:"inside",startValue:start,endValue:M-1}],
-    series:[
-      {name:"월별",type:"line",data:arr,showSymbol:false,lineStyle:{width:1},color:css("--q3"),emphasis:{disabled:true}},
-      {name:"12개월 이동평균",type:"line",data:roll,showSymbol:false,lineStyle:{width:2.5},color:css("--s1"),emphasis:{disabled:true}},
-    ]}));
-
-  // yearly
-  const ys=yearsRange(),yv=ys.map(y=>sum(t[S.metric],mi(y,1),mi(y,12)));
-  const o2=baseOpt();
-  $("h-year").textContent=LM<12?LY+"년은 1~"+LM+"월 누적이라 흐리게 표시했습니다.":"";
-  draw("ch-year",Object.assign(o2,{legend:{show:false},
-    tooltip:Object.assign(o2.tooltip,{formatter:ps=>{const i=ps[0].dataIndex;return"<b>"+yLabel(ys[i])+"</b>"+tipRow(css("--s1"),S.metric==="usd"?"수입 금액":"수입 중량",fM(yv[i]))}}),
-    xAxis:ax(o2,{type:"category",data:ys.map(String),splitLine:{show:false}}),
-    yAxis:ax(o2,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
-    series:[{type:"bar",data:yv.map((v,i)=>({value:v,itemStyle:{color:css("--s1"),opacity:ys[i]===LY&&LM<12?.45:1,borderRadius:[4,4,0,0]}})),barCategoryGap:"30%"}]}));
-
-  // YoY (same months basis for partial year)
-  const yo=ys.map(y=>{if(y===2000)return null;const e=y===LY?LM:12;return growth(sum(t[S.metric],mi(y,1),mi(y,e)),sum(t[S.metric],mi(y-1,1),mi(y-1,e)))});
-  $("h-yoy").textContent=(S.metric==="usd"?"금액":"중량")+" 기준입니다."+(LM<12?" "+LY+"년은 1~"+LM+"월을 전년 같은 기간과 비교했습니다.":"");
-  const o3=baseOpt(),pos=css("--s1"),neg=css("--s8");
-  draw("ch-yoy",Object.assign(o3,{legend:{show:false},
-    tooltip:Object.assign(o3.tooltip,{formatter:ps=>{const i=ps[0].dataIndex;return"<b>"+yLabel(ys[i])+"</b>"+tipRow(yo[i]>=0?pos:neg,"전년 대비",fPct(yo[i]))}}),
-    xAxis:ax(o3,{type:"category",data:ys.map(String),splitLine:{show:false}}),
-    yAxis:ax(o3,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
-    series:[{type:"bar",data:yo.map(v=>v==null?null:{value:v,itemStyle:{color:v>=0?pos:neg,borderRadius:v>=0?[4,4,0,0]:[0,0,4,4]}}),barCategoryGap:"30%"}]}));
+function opp(p){const min=S.dm==="usd"?3e5:4e4,T=dv(FIL.tot,p.s,p.e),r=[];for(const[c,a]of FIL.by){const v=dv(a,p.s,p.e);if(v<min)continue;const o=p.s-36>=0?dv(a,p.s-36,p.e-36):0;r.push({c,v,o,s:v/T,cg:o>0?Math.pow(v/o,1/3)-1:null})}return{min,r,T}}
+function deepCharts(){
+  const p=DP(),col=[1,2,3,4,5,6,7,8].map(i=>css("--s"+i)),yl=y=>y===LY&&LM<12?y+t(" (1~"+LM+"월)"," (Jan–"+MON[LM-1]+")"):String(y),ls=list(FIL,p).filter(x=>x.v.usd>0);
+  const yrs=n=>{const a=[];for(let y=Math.max(2000,LY-n);y<=LY;y++)a.push(y);return a},ye=y=>y===LY?L:mi(y,12);
+  if(S.sub==="rk"){
+    const top=[...ls].sort((a,b)=>b.v[S.dm]-a.v[S.dm]).slice(0,8),ys=yrs(12),R=top.map(()=>[]);
+    ys.forEach(y=>{const o=[...FIL.by].map(([c,a])=>[c,dv(a,mi(y,1),ye(y))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);top.forEach((x,i)=>{const k=o.indexOf(x.c);R[i].push(k<0?null:k+1)})});
+    const o=base();draw("d1",Object.assign(o,{grid:{left:44,right:92,top:14,bottom:30},legend:{show:false},tooltip:Object.assign(o.tooltip,{formatter:s=>"<b>"+yl(ys[s[0].dataIndex])+"</b>"+[...s].sort((a,b)=>(a.value||99)-(b.value||99)).map(z=>tr(z.color,z.seriesName,z.value||"–")).join("")}),xAxis:cat(ys.map(String),{boundaryGap:false}),yAxis:num(v=>v,{inverse:true,min:1,max:Math.max(8,...R.flat().filter(Boolean)),minInterval:1}),
+      series:top.map((x,i)=>({name:nm(x.c),type:"line",data:R[i],color:col[i],symbol:"circle",symbolSize:8,lineStyle:{width:2.2},emphasis:{focus:"series"},endLabel:{show:R[i][ys.length-1]!=null,formatter:nm(x.c),color:css("--ink2"),fontSize:12}}))}));
+  }else if(S.sub==="yr"){
+    const ys=yrs(99),v=ys.map(y=>dv(FIL.tot,mi(y,1),ye(y))),q=ys.map(y=>y===2000?null:g(dv(FIL.tot,mi(y,1),ye(y)),dv(FIL.tot,mi(y-1,1),ye(y)-12))),o=base(),o2=base();
+    draw("d1",Object.assign(o,{legend:{show:false},tooltip:Object.assign(o.tooltip,{axisPointer:{type:"shadow"},formatter:s=>"<b>"+yl(ys[s[0].dataIndex])+"</b><br>"+df(s[0].value)}),xAxis:cat(ys.map(String)),yAxis:num(df,{axisLabel:{formatter:df}}),grid:{left:66,right:16,top:14,bottom:30},series:[{type:"bar",data:v.map((x,i)=>({value:x,itemStyle:{color:css("--usd"),opacity:ys[i]===LY&&LM<12?.5:1,borderRadius:[4,4,0,0]}}))}]}));
+    draw("d2",Object.assign(o2,{legend:{show:false},tooltip:Object.assign(o2.tooltip,{axisPointer:{type:"shadow"},formatter:s=>"<b>"+yl(ys[s[0].dataIndex])+"</b><br>"+pc(q[s[0].dataIndex])}),xAxis:cat(ys.map(String),{axisLine:{onZero:false}}),yAxis:num(pct0),grid:{left:48,right:16,top:14,bottom:30},series:[{type:"bar",data:q.map(x=>({value:x,itemStyle:{color:css(x>=0?"--up":"--down"),borderRadius:x>=0?[4,4,0,0]:[0,0,4,4]}}))}]}));
+  }else if(S.sub==="pr"){
+    const ys=yrs(15),up=(a,y)=>val(a,{s:mi(y,1),e:ye(y)}).prc||null,o=base(),top=ls.slice(0,5);
+    const se=[{name:t("시장 전체","Market"),a:FIL.tot,c:css("--ink"),d:"dashed"},...top.map((x,i)=>({name:nm(x.c),a:x.a,c:col[i],d:"solid"}))];
+    draw("d1",Object.assign(o,{grid:{left:44,right:92,top:34,bottom:30},tooltip:Object.assign(o.tooltip,{valueFormatter:fP}),xAxis:cat(ys.map(String),{boundaryGap:false}),yAxis:num(v=>"$"+v),series:se.map(x=>({name:x.name,type:"line",data:ys.map(y=>up(x.a,y)),color:x.c,showSymbol:false,lineStyle:{width:2.2,type:x.d},emphasis:{focus:"series"},endLabel:{show:true,formatter:x.name,color:css("--ink2"),fontSize:12},labelLayout:{moveOverlap:"shiftY"}}))}));
+    const r=ls.slice(0,20).filter(x=>x.v.prc).sort((a,b)=>a.v.prc-b.v.prc),avg=val(FIL.tot,p).prc,o2=base();
+    draw("d2",Object.assign(o2,{legend:{show:false},grid:{left:84,right:50,top:22,bottom:26},tooltip:Object.assign(o2.tooltip,{trigger:"item",formatter:s=>{const x=r[s.dataIndex];return x?"<b>"+esc(nm(x.c))+"</b>"+tr(css("--prc"),t("단가","Price"),fP(x.v.prc))+tr(css("--usd"),t("금액","Value"),fU(x.v.usd))+tr(css("--vol"),t("물량","Volume"),fB(x.v.btl)):""}}),xAxis:num(v=>"$"+v),yAxis:cat(r.map(x=>nm(x.c)),{axisLabel:{interval:0,color:css("--ink2")}}),
+      series:[{type:"bar",data:r.map(x=>x.v.prc),barWidth:"62%",itemStyle:{color:css("--prc"),borderRadius:[0,4,4,0]},label:{show:true,position:"right",fontSize:11,color:css("--ink2"),formatter:s=>"$"+s.value.toFixed(1)},markLine:{symbol:"none",silent:true,data:[{xAxis:avg}],lineStyle:{color:css("--ink"),type:"dashed"},label:{formatter:t("평균 ","Avg ")+fP(avg),color:css("--ink2"),fontSize:11}}}]}));
+    const k=ls.slice(0,20).filter(x=>x.q.btl>0&&x.v.btl>0),mx=Math.max(1,...k.map(x=>x.v.usd)),cl=v=>Math.max(-.8,Math.min(1.2,v)),G=k.map(x=>[g(x.v.btl,x.q.btl),g(x.v.prc,x.q.prc)]),o3=base();
+    draw("d3",Object.assign(o3,{legend:{show:false},grid:{left:50,right:44,top:16,bottom:44},tooltip:Object.assign(o3.tooltip,{trigger:"item",formatter:s=>k[s.dataIndex]?"<b>"+esc(nm(k[s.dataIndex].c))+"</b>"+tr(css("--vol"),t("물량","Volume"),pc(G[s.dataIndex][0]))+tr(css("--prc"),t("단가","Price"),pc(G[s.dataIndex][1])):""}),xAxis:num(pct0,{name:t("물량 증감","Volume YoY"),nameLocation:"middle",nameGap:26}),yAxis:num(pct0),
+      series:[{type:"scatter",data:G.map(x=>x.map(cl)),symbolSize:(_,s)=>8+22*Math.sqrt(k[s.dataIndex].v.usd/mx),itemStyle:{color:css("--usd"),opacity:.7},label:{show:true,position:"right",fontSize:11,color:css("--ink2"),formatter:s=>nm(k[s.dataIndex].c)},labelLayout:{hideOverlap:true},markLine:{symbol:"none",silent:true,label:{show:false},lineStyle:{color:css("--muted"),type:"solid"},data:[{xAxis:0},{yAxis:0}]}}]}));
+  }else if(S.sub==="kd"){
+    const ys=yrs(99),K=CATS.map((_,k)=>ys.map(y=>S.dm==="usd"?sum(FIL.tot.cu[k],mi(y,1),ye(y)):sum(FIL.tot.ck[k],mi(y,1),ye(y))/BTL)),T=ys.map((_,j)=>K.reduce((s,x)=>s+x[j],0)),o=base();
+    draw("d1",Object.assign(o,{grid:{left:66,right:16,top:40,bottom:30},tooltip:Object.assign(o.tooltip,{axisPointer:{type:"shadow",shadowStyle:{color:"rgba(120,130,150,.10)"}},formatter:s=>{const j=s[0].dataIndex;return"<b>"+yl(ys[j])+"</b> · "+df(T[j])+s.map(z=>tr(z.color,z.seriesName,df(z.value)+" ("+(T[j]?z.value/T[j]*100:0).toFixed(1)+"%)")).join("")}}),xAxis:cat(ys.map(String)),yAxis:num(df),series:CATS.map((_,k)=>({name:cn(k),type:"bar",stack:"a",data:K[k],color:cc(k)}))}));
+  }else if(S.sub==="op"){
+    const O=opp(p),r=O.r.filter(x=>x.cg!=null),mx=Math.max(1,...r.map(x=>x.v)),T0=p.s>=36?dv(FIL.tot,p.s-36,p.e-36):0,mk=T0?Math.pow(O.T/T0,1/3)-1:0,cl=v=>Math.max(-.6,Math.min(1.2,v)),o=base();
+    if(!r.length){$("d1").innerHTML='<p class="hint" style="padding:120px 0;text-align:center">'+t("3년 전 자료가 없어 성장률을 계산할 수 없습니다.","No data from 3 years earlier.")+"</p>";return}
+    draw("d1",Object.assign(o,{legend:{show:false},grid:{left:50,right:50,top:20,bottom:44},tooltip:Object.assign(o.tooltip,{trigger:"item",formatter:s=>{const x=r[s.dataIndex];return x?"<b>"+esc(nm(x.c))+"</b>"+tr(css("--usd"),t("점유율","Share"),(x.s*100).toFixed(2)+"%")+tr(css("--up"),t("3년 성장률","3Y CAGR"),pc(x.cg))+tr(css("--vol"),t("규모","Size"),df(x.v)):""}}),xAxis:ax({type:"log",min:.0005,max:1,name:t("점유율","Share"),nameLocation:"middle",nameGap:26,axisLabel:{formatter:v=>+(v*100).toFixed(2)+"%"}}),yAxis:num(pct0),
+      series:[{type:"scatter",data:r.map(x=>[Math.max(.0005,x.s),cl(x.cg)]),symbolSize:(_,s)=>8+30*Math.sqrt(r[s.dataIndex].v/mx),itemStyle:{color:css("--usd"),opacity:.7},label:{show:true,position:"right",fontSize:11,color:css("--ink2"),formatter:s=>nm(r[s.dataIndex].c)},labelLayout:{hideOverlap:true},markLine:{symbol:"none",silent:true,lineStyle:{color:css("--muted"),type:"dashed"},data:[{yAxis:mk}],label:{position:"insideEndTop",formatter:t("시장 평균 ","Market ")+pc(mk),color:css("--ink2"),fontSize:11}}}]}));
+  }else{
+    const a=S.heat?FIL.by.get(S.heat):FIL.tot,ys=yrs(14),d=[];let mx=1;ys.forEach((y,j)=>{for(let m=1;m<=12;m++){const i=mi(y,m);if(i<=L){const v=dv(a,i,i);mx=Math.max(mx,v);d.push([m-1,j,v])}}});
+    const mo=[...Array(12)].map((_,i)=>monN(i+1)),o=base(),o2=base();
+    draw("d1",Object.assign(o,{legend:{show:false},grid:{left:48,right:16,top:8,bottom:62},tooltip:Object.assign(o.tooltip,{trigger:"item",formatter:s=>"<b>"+ys[s.value[1]]+"."+p2(s.value[0]+1)+"</b><br>"+df(s.value[2])}),xAxis:cat(mo),yAxis:cat(ys.map(String)),visualMap:{min:0,max:mx,orient:"horizontal",left:"center",bottom:0,itemHeight:160,itemWidth:10,inRange:{color:[css("--heat0"),css("--heat1")]},textStyle:{color:css("--muted"),fontSize:11},formatter:df},series:[{type:"heatmap",data:d,itemStyle:{borderColor:css("--surface"),borderWidth:2,borderRadius:3}}]}));
+    const F=LM===12?LY:LY-1,sh=Array(12).fill(0);let n=0;for(let y=Math.max(2000,F-4);y<=F;y++){const T=dv(a,mi(y,1),mi(y,12));if(T<=0)continue;n++;for(let m=0;m<12;m++)sh[m]+=dv(a,mi(y,m+1),mi(y,m+1))/T}
+    draw("d2",Object.assign(o2,{legend:{show:false},grid:{left:44,right:20,top:14,bottom:28},tooltip:Object.assign(o2.tooltip,{valueFormatter:v=>(v*100).toFixed(1)+"%"}),xAxis:cat(mo),yAxis:num(pct0),series:[{type:"bar",name:t("평균 비중","Avg. share"),data:sh.map(v=>n?v/n:0),itemStyle:{color:css("--usd"),borderRadius:[4,4,0,0]},markLine:{symbol:"none",silent:true,data:[{yAxis:1/12}],lineStyle:{color:css("--muted"),type:"dashed"},label:{show:false}}}]}));
+  }
 }
 
-/* ---------- tab: ranking ---------- */
-function rankOf(list,key){const s=[...list].sort((a,b)=>b[key]-a[key]);const r={};s.forEach((x,i)=>{if(x[key]>0)r[x.c]=i+1});return r}
-function renderRK(){
-  const p=P(),m=S.metric,ct=countryTable(p);
-  const cur=ct.map(r=>({c:r.c,v:r.cur[m]})),prv=ct.map(r=>({c:r.c,v:r.prv[m]}));
-  const rc=rankOf(cur,"v"),rp=rankOf(prv,"v");
-  const tot=ct.reduce((s,r)=>s+r.cur[m],0);
-  const rows=ct.filter(r=>r.cur[m]>0).sort((a,b)=>b.cur[m]-a.cur[m]);
-  let h='<thead><tr><th class="l">순위</th><th class="l">국가</th><th>수입 금액</th><th>금액 증감</th><th>중량</th><th>중량 증감</th><th>점유율</th><th>단가</th><th>단가 증감</th></tr></thead><tbody>';
-  rows.forEach(r=>{
-    const a=rc[r.c],b=rp[r.c];let mv='<span class="tag">신규</span>';
-    if(b){const d=b-a;mv=d>0?'<span class="up">▲'+d+"</span>":d<0?'<span class="down">▼'+(-d)+"</span>":'<span style="color:var(--muted)">–</span>'}
-    const share=tot>0?r.cur[m]/tot:0;
-    const gu=growth(r.cur.usd,r.prv.usd),gk=growth(r.cur.kg,r.prv.kg),up=r.cur.kg>0?r.cur.usd/r.cur.kg:0,upp=r.prv.kg>0?r.prv.usd/r.prv.kg:0;
-    const cl=v=>v==null?"":v>0?"up":v<0?"down":"";
-    h+='<tr><td><span class="rk">'+a+"</span>"+mv+'</td><td class="l">'+esc(r.name)+"</td><td>"+fUSD(r.cur.usd)+'</td><td class="'+cl(gu)+'">'+fPct(gu)+"</td><td>"+fKG(r.cur.kg)+'</td><td class="'+cl(gk)+'">'+fPct(gk)+"</td><td>"+(share*100).toFixed(1)+"%</td><td>"+fUP(up)+'</td><td class="'+cl(growth(up,upp))+'">'+fPct(growth(up,upp))+"</td></tr>";
-  });
-  $("tb-rank").innerHTML=h+"</tbody>";
-
-  // bump: top 8 by current period, yearly ranks
-  const top=rows.slice(0,8).map(r=>r.c),y0=Math.max(2000,LY-15),ys=[];for(let y=y0;y<=LY;y++)ys.push(y);
-  const ranks={};top.forEach(c=>ranks[c]=[]);
-  ys.forEach(y=>{const e=y===LY?L:mi(y,12),list=[];for(const[c,a]of S.agg.byC)list.push({c,v:sum(a[m],mi(y,1),e)});const r=rankOf(list,"v");top.forEach(c=>ranks[c].push(r[c]||null))});
-  const maxR=Math.min(25,Math.max(10,...top.flatMap(c=>ranks[c].filter(Boolean))));
-  $("h-bump").textContent="선택 기간 상위 8개국의 연도별 순위("+(m==="usd"?"금액":"중량")+" 기준)입니다."+(LM<12?" "+LY+"년은 1~"+LM+"월 누적입니다.":"");
-  const o=baseOpt(),col=SERIES();
-  draw("ch-bump",Object.assign(o,{
-    grid:Object.assign(o.grid,{right:110,left:36}),
-    legend:Object.assign(o.legend,{data:top.map(c=>NAMES[c])}),
-    tooltip:Object.assign(o.tooltip,{formatter:ps=>{let h="<b>"+yLabel(ys[ps[0].dataIndex])+"</b>";[...ps].sort((a,b)=>(a.value||99)-(b.value||99)).forEach(s=>h+=tipRow(s.color,s.seriesName,s.value?s.value+"위":"–"));return h}}),
-    xAxis:ax(o,{type:"category",data:ys.map(String),boundaryGap:false,splitLine:{show:false}}),
-    yAxis:ax(o,{type:"value",inverse:true,min:1,max:maxR,interval:1,axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>v+"위"}}),
-    series:top.map((c,i)=>({name:NAMES[c],type:"line",data:ranks[c],color:col[i],lineStyle:{width:2},symbol:"circle",symbolSize:8,itemStyle:{borderColor:css("--surface"),borderWidth:2},connectNulls:false,
-      endLabel:{show:true,formatter:NAMES[c],color:css("--ink2"),fontSize:12},emphasis:{focus:"series"}}))}));
-
-  // country select
-  const sel=$("cSel"),prev=S.country&&S.agg.byC.has(S.country)?S.country:rows[0]&&rows[0].c;
-  sel.innerHTML=rows.map(r=>'<option value="'+esc(r.c)+'">'+esc(r.name)+"</option>").join("");
-  if(prev&&rows.some(r=>r.c===prev))sel.value=prev;S.country=sel.value;
-  renderCountry();
-}
-function renderCountry(){
-  const c=S.country,a=S.agg.byC.get(c);if(!a)return;
-  const arr=Array.from(a[S.metric]),xs=arr.map((_,i)=>fmtYM(i)),roll=rolling(arr,12),o=baseOpt();
-  const first=arr.findIndex(v=>v>0),start=rangeStart(Math.max(0,first));
-  draw("ch-cmonth",Object.assign(o,{
-    legend:Object.assign(o.legend,{data:["월별","12개월 이동평균"]}),grid:Object.assign(o.grid,{bottom:56}),
-    tooltip:Object.assign(o.tooltip,{valueFormatter:v=>v==null?"–":fM(v)}),
-    xAxis:ax(o,{type:"category",data:xs,splitLine:{show:false}}),
-    yAxis:ax(o,{type:"value",scale:true,axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
-    dataZoom:[{type:"slider",startValue:start,endValue:M-1,height:16,bottom:6,borderColor:css("--border"),textStyle:{color:css("--muted")}},{type:"inside",startValue:start,endValue:M-1}],
-    series:[{name:"월별",type:"line",data:arr,showSymbol:false,lineStyle:{width:1},color:css("--q3")},
-            {name:"12개월 이동평균",type:"line",data:roll,showSymbol:false,lineStyle:{width:2.5},color:css("--s1")}]}));
-  const p=P(),kv=KINDS.map(()=>0);
-  for(const r of ROWS){if(r.c!==c||!S.sel.has(r.h)||r.m<p.s||r.m>p.e)continue;kv[KIND_OF[r.h]]+=r[S.metric]}
-  const tot=kv.reduce((s,v)=>s+v,0),idx=KINDS.map((_,i)=>i).filter(i=>kv[i]>0).reverse();
-  const o2=baseOpt(),col=SERIES();
-  draw("ch-ckind",Object.assign(o2,{legend:{show:false},grid:{left:110,right:60,top:8,bottom:24},
-    tooltip:Object.assign(o2.tooltip,{trigger:"item",formatter:s=>esc(s.name)+"<br><b>"+fM(s.value)+"</b> ("+(tot?(s.value/tot*100).toFixed(1):0)+"%)"}),
-    xAxis:ax(o2,{type:"value",axisLabel:{show:false}}),
-    yAxis:ax(o2,{type:"category",data:idx.map(i=>KINDS[i].name),splitLine:{show:false},axisLabel:{color:css("--ink2"),fontSize:12}}),
-    series:[{type:"bar",data:idx.map(i=>({value:kv[i],itemStyle:{color:col[i],borderRadius:[0,4,4,0]}})),barWidth:"60%",
-      label:{show:true,position:"right",color:css("--ink2"),fontSize:11,formatter:s=>(tot?(s.value/tot*100).toFixed(0):0)+"%"}}]}));
+/* ---------- CSV ---------- */
+function csv(){
+  const p=ytd(),q=prev(p),T=val(ALL.tot,p),W=val(ALL.tot,q),H=[t("순위","Rank"),t("국가코드","Code"),t("원산지","Origin")];
+  CATS.forEach((_,k)=>H.push(cn(k)+" USD"));H.push(t("합계 USD","Total USD"),t("점유율(%)","Share (%)"),t("금액 전년비(%)","Value YoY (%)"));CATS.forEach((_,k)=>H.push(cn(k)+t(" 병"," btl")));H.push(t("합계 병","Total btl"),t("물량 전년비(%)","Volume YoY (%)"),"USD/btl");
+  const f=(v,m=100,d=2)=>v==null?"":(v*m).toFixed(d),line=(i,c,n,a,v,w)=>[i,c,n,...CATS.map((_,k)=>Math.round(catVal(a,k,p).usd)),Math.round(v.usd),f(v.usd/T.usd),f(g(v.usd,w.usd)),...CATS.map((_,k)=>Math.round(catVal(a,k,p).btl)),Math.round(v.btl),f(g(v.btl,w.btl)),v.prc?v.prc.toFixed(2):""];
+  const R=[H,...list(ALL,p).filter(x=>x.v.usd>0||x.v.btl>0).map((x,i)=>line(i+1,x.c,nm(x.c),x.a,x.v,x.q)),line("","",t("전체 시장","Total market"),ALL.tot,T,W)];
+  const s="\ufeff"+R.map(r=>r.map(x=>/[",\n]/.test(x)?'"'+String(x).replace(/"/g,'""')+'"':x).join(",")).join("\r\n"),a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([s],{type:"text/csv;charset=utf-8"}));a.download="korea-wine-import_YTD_"+iso(L)+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
-/* ---------- tab: unit price ---------- */
-function renderPR(){
-  const p=P(),ct=countryTable(p).filter(r=>r.cur.usd>0).sort((a,b)=>b.cur.usd-a.cur.usd);
-  const ys=[];for(let y=Math.max(2000,LY-15);y<=LY;y++)ys.push(y);
-  const upY=(a,y)=>{const e=y===LY?L:mi(y,12),u=sum(a.usd,mi(y,1),e),k=sum(a.kg,mi(y,1),e);return k>0?u/k:null};
-  const top=ct.slice(0,5),col=SERIES(),o=baseOpt();
-  const series=[{name:"시장 전체",type:"line",data:ys.map(y=>upY(S.agg.tot,y)),color:css("--ink"),lineStyle:{width:2,type:"dashed"},showSymbol:false,endLabel:{show:true,formatter:"시장 전체",color:css("--ink2"),fontSize:12}}]
-    .concat(top.map((r,i)=>({name:r.name,type:"line",data:ys.map(y=>upY(S.agg.byC.get(r.c),y)),color:col[i],lineStyle:{width:2},showSymbol:false,endLabel:{show:true,formatter:r.name,color:css("--ink2"),fontSize:12},emphasis:{focus:"series"}})));
-  draw("ch-uptrend",Object.assign(o,{grid:Object.assign(o.grid,{right:100}),legend:Object.assign(o.legend,{data:series.map(s=>s.name)}),
-    tooltip:Object.assign(o.tooltip,{formatter:ps=>{let h="<b>"+yLabel(ys[ps[0].dataIndex])+"</b>";[...ps].sort((a,b)=>(b.value||0)-(a.value||0)).forEach(s=>h+=tipRow(s.color,s.seriesName,fUP(s.value)));return h}}),
-    xAxis:ax(o,{type:"category",data:ys.map(String),boundaryGap:false,splitLine:{show:false}}),
-    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>"$"+v}}),series}));
-
-  const t20=ct.slice(0,20).map(r=>({name:r.name,up:r.cur.usd/r.cur.kg,usd:r.cur.usd,kg:r.cur.kg})).filter(r=>isFinite(r.up)).sort((a,b)=>a.up-b.up);
-  const mk=sum(S.agg.tot.kg,p.s,p.e),mAvg=mk>0?sum(S.agg.tot.usd,p.s,p.e)/mk:0,o2=baseOpt();
-  draw("ch-upc",Object.assign(o2,{legend:{show:false},grid:{left:90,right:70,top:10,bottom:24},
-    tooltip:Object.assign(o2.tooltip,{trigger:"item",formatter:s=>{const r=t20[s.dataIndex];return"<b>"+esc(r.name)+"</b>"+tipRow(css("--s1"),"단가",fUP(r.up))+tipRow(css("--q3"),"금액",fUSD(r.usd))+tipRow(css("--q3"),"중량",fKG(r.kg))}}),
-    xAxis:ax(o2,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>"$"+v}}),
-    yAxis:ax(o2,{type:"category",data:t20.map(r=>r.name),splitLine:{show:false},axisLabel:{color:css("--ink2"),fontSize:12}}),
-    series:[{type:"bar",data:t20.map(r=>r.up),barWidth:"60%",itemStyle:{color:css("--s1"),borderRadius:[0,4,4,0]},
-      label:{show:true,position:"right",color:css("--ink2"),fontSize:11,formatter:s=>"$"+s.value.toFixed(1)},
-      markLine:{symbol:"none",silent:true,data:[{xAxis:mAvg}],lineStyle:{color:css("--ink"),type:"dashed",width:1},label:{formatter:"평균 $"+mAvg.toFixed(1),color:css("--ink2"),fontSize:11}}}]}));
-
-  const q=ct.slice(0,25).filter(r=>r.prv.kg>0&&r.cur.kg>0).map(r=>{const gk=growth(r.cur.kg,r.prv.kg),gu=growth(r.cur.usd/r.cur.kg,r.prv.usd/r.prv.kg);return{name:r.name,gk,gu,usd:r.cur.usd}});
-  const clip=v=>Math.max(-1,Math.min(1.5,v)),maxU=Math.max(...q.map(r=>r.usd),1),o3=baseOpt();
-  draw("ch-upq",Object.assign(o3,{legend:{show:false},grid:{left:56,right:24,top:16,bottom:40},
-    tooltip:Object.assign(o3.tooltip,{trigger:"item",formatter:s=>{const r=q[s.dataIndex];return"<b>"+esc(r.name)+"</b>"+tipRow(css("--s1"),"중량 증감",fPct(r.gk))+tipRow(css("--s1"),"단가 증감",fPct(r.gu))+tipRow(css("--q3"),"수입 금액",fUSD(r.usd))}}),
-    xAxis:ax(o3,{type:"value",name:"중량 증감",nameLocation:"middle",nameGap:24,nameTextStyle:{color:css("--muted")},axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
-    yAxis:ax(o3,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
-    series:[{type:"scatter",data:q.map(r=>[clip(r.gk),clip(r.gu)]),symbolSize:(_,s)=>8+22*Math.sqrt(q[s.dataIndex].usd/maxU),
-      itemStyle:{color:css("--s1"),opacity:.75,borderColor:css("--surface"),borderWidth:2},
-      label:{show:true,position:"right",formatter:s=>q[s.dataIndex].name,color:css("--ink2"),fontSize:11},labelLayout:{hideOverlap:true},
-      markLine:{symbol:"none",silent:true,lineStyle:{color:css("--axis"),type:"solid"},label:{show:false},data:[{xAxis:0},{yAxis:0}]}}]}));
-}
-
-/* ---------- tab: kinds ---------- */
-function renderKD(){
-  const m=S.metric,p=P(),ys=yearsRange(),kind=KINDS.map(()=>ys.map(()=>0));
-  const hs={},mix=new Map();
-  HS_LIST.forEach(h=>hs[h]={cur:{usd:0,kg:0},prv:{usd:0,kg:0},byC:{}});
-  for(const r of ROWS){if(!S.sel.has(r.h))continue;const[y]=ymOf(r.m);kind[KIND_OF[r.h]][y-2000]+=r[m];
-    if(r.m>=p.s&&r.m<=p.e){const x=hs[r.h];x.cur.usd+=r.usd;x.cur.kg+=r.kg;x.byC[r.c]=(x.byC[r.c]||0)+r[m];
-      let mm=mix.get(r.c);if(!mm){mm=KINDS.map(()=>0);mix.set(r.c,mm)}mm[KIND_OF[r.h]]+=r[m]}
-    else if(r.m>=p.s-12&&r.m<=p.e-12){const x=hs[r.h];x.prv.usd+=r.usd;x.prv.kg+=r.kg}}
-  const col=SERIES(),o=baseOpt(),ytot=ys.map((_,j)=>kind.reduce((s,k)=>s+k[j],0));
-  draw("ch-kind",Object.assign(o,{legend:Object.assign(o.legend,{data:KINDS.map(k=>k.name)}),grid:Object.assign(o.grid,{top:48}),
-    tooltip:Object.assign(o.tooltip,{axisPointer:{type:"shadow"},formatter:ps=>{const j=ps[0].dataIndex;let h="<b>"+yLabel(ys[j])+"</b> · "+fM(ytot[j]);[...ps].reverse().forEach(s=>{if(s.value>0)h+=tipRow(s.color,s.seriesName,fM(s.value)+" ("+(s.value/ytot[j]*100).toFixed(1)+"%)")});return h}}),
-    xAxis:ax(o,{type:"category",data:ys.map(String),splitLine:{show:false}}),
-    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:fM}}),
-    series:KINDS.map((k,i)=>({name:k.name,type:"bar",stack:"k",data:kind[i],color:col[i],barCategoryGap:"30%",itemStyle:{borderColor:css("--surface"),borderWidth:1},emphasis:{focus:"series"}}))}));
-
-  const tot=HS_LIST.reduce((s,h)=>s+hs[h].cur[m],0);
-  let h='<thead><tr><th class="l">HS 코드</th><th class="l">품목</th><th>수입 금액</th><th>금액 증감</th><th>중량</th><th>비중</th><th>단가</th><th>단가 증감</th><th class="l">주요 국가</th></tr></thead><tbody>';
-  HS_LIST.filter(c=>S.sel.has(c)).sort((a,b)=>hs[b].cur[m]-hs[a].cur[m]).forEach(c=>{const x=hs[c];
-    const g=growth(x.cur.usd,x.prv.usd),up=x.cur.kg>0?x.cur.usd/x.cur.kg:0,upp=x.prv.kg>0?x.prv.usd/x.prv.kg:0,gu=growth(up,upp);
-    const t3=Object.entries(x.byC).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([cc,v])=>esc(NAMES[cc]||cc)+" "+(x.cur[m]?(v/x.cur[m]*100).toFixed(0):0)+"%").join(", ");
-    const cl=v=>v==null?"":v>0?"up":v<0?"down":"";
-    h+='<tr><td style="color:var(--muted)">'+c+'</td><td class="l">'+esc(HSNAME[c])+"</td><td>"+fUSD(x.cur.usd)+'</td><td class="'+cl(g)+'">'+fPct(g)+"</td><td>"+fKG(x.cur.kg)+"</td><td>"+(tot?(x.cur[m]/tot*100).toFixed(1):0)+"%</td><td>"+fUP(up)+'</td><td class="'+cl(gu)+'">'+fPct(gu)+'</td><td class="l" style="color:var(--ink2)">'+(t3||"–")+"</td></tr>"});
-  $("tb-hs").innerHTML=h+"</tbody>";
-
-  const kUsed=KINDS.map((_,i)=>i).filter(i=>[...mix.values()].some(v=>v[i]>0));
-  const ramp=[1,2,3,4,5,6,7].map(i=>css("--q"+i));
-  const topC=[...mix.entries()].sort((a,b)=>b[1].reduce((s,v)=>s+v,0)-a[1].reduce((s,v)=>s+v,0)).slice(0,15);
-  let t='<thead><tr><th class="l">국가</th><th>합계</th>'+kUsed.map(i=>"<th>"+KINDS[i].name+"</th>").join("")+"</tr></thead><tbody>";
-  topC.forEach(([c,v])=>{const s=v.reduce((a,b)=>a+b,0);t+='<tr><td class="l">'+esc(NAMES[c]||c)+"</td><td>"+fM(s)+"</td>"+kUsed.map(i=>{const sh=s?v[i]/s:0;if(sh<=0)return'<td style="color:var(--muted)">–</td>';
-    const st=Math.min(6,Math.floor(sh*7)),dark=matchMedia("(prefers-color-scheme:dark)").matches,fg=st>=4?(dark?"#0b0b0b":"#fff"):css("--ink");
-    return'<td style="background:'+ramp[st]+";color:"+fg+'">'+(sh*100).toFixed(0)+"%</td>"}).join("")+"</tr>"});
-  $("tb-mix").innerHTML=t+"</tbody>";
-}
-
-/* ---------- tab: opportunity ---------- */
-function renderOP(){
-  const p=P(),m=S.metric,len=p.e-p.s+1;
-  const tot=sum(S.agg.tot[m],p.s,p.e),minV=m==="usd"?300000:30000;
-  const list=[];
-  for(const[c,a]of S.agg.byC){const cur=sum(a[m],p.s,p.e),b3=sum(a[m],p.s-36,p.e-36);if(cur<minV)continue;
-    list.push({c,name:NAMES[c]||c,cur,share:cur/tot,b3,cagr:b3>0?Math.pow(cur/b3,1/3)-1:null})}
-  $("h-opp").textContent="가로는 선택 기간 점유율(로그 눈금), 세로는 3년 전 같은 기간 대비 연평균 성장률, 버블 크기는 규모입니다. 선택 기간 "+fM(minV)+" 이상인 나라만 넣었습니다. 왼쪽 위(작지만 빠르게 크는 나라)가 신규 소싱 후보입니다.";
-  const pts=list.filter(r=>r.cagr!=null),maxV=Math.max(...pts.map(r=>r.cur),1),clip=v=>Math.max(-.6,Math.min(1.2,v)),o=baseOpt();
-  const mkt=sum(S.agg.tot[m],p.s-36,p.e-36)>0?Math.pow(tot/sum(S.agg.tot[m],p.s-36,p.e-36),1/3)-1:0;
-  draw("ch-opp",Object.assign(o,{legend:{show:false},grid:{left:56,right:30,top:20,bottom:44},
-    tooltip:Object.assign(o.tooltip,{trigger:"item",formatter:s=>{const r=pts[s.dataIndex];return"<b>"+esc(r.name)+"</b>"+tipRow(css("--s1"),"점유율",(r.share*100).toFixed(2)+"%")+tipRow(css("--s1"),"3년 CAGR",fPct(r.cagr))+tipRow(css("--q3"),"규모",fM(r.cur))}}),
-    xAxis:ax(o,{type:"log",min:0.0005,max:1,name:"점유율",nameLocation:"middle",nameGap:26,nameTextStyle:{color:css("--muted")},axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>(v*100>=1?(v*100).toFixed(0):(v*100).toFixed(1))+"%"}}),
-    yAxis:ax(o,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>Math.round(v*100)+"%"}}),
-    series:[{type:"scatter",data:pts.map(r=>[r.share,clip(r.cagr)]),symbolSize:(_,s)=>8+30*Math.sqrt(pts[s.dataIndex].cur/maxV),
-      itemStyle:{color:css("--s1"),opacity:.75,borderColor:css("--surface"),borderWidth:2},
-      label:{show:true,position:"right",formatter:s=>pts[s.dataIndex].name,color:css("--ink2"),fontSize:11},labelLayout:{hideOverlap:true},
-      markLine:{symbol:"none",silent:true,data:[{yAxis:mkt,label:{position:"insideEndTop",formatter:"시장 평균 "+fPct(mkt,0),color:css("--ink2"),fontSize:11}},{yAxis:0,label:{show:false}}],lineStyle:{color:css("--axis"),type:"dashed"}}}]}));
-
-  const fast=[...list].sort((a,b)=>(b.cagr==null?9:b.cagr)-(a.cagr==null?9:a.cagr)).slice(0,15);
-  let h='<thead><tr><th class="l">국가</th><th>규모</th><th>점유율</th><th>3년 CAGR</th><th>3년 전</th></tr></thead><tbody>';
-  fast.forEach(r=>{h+='<tr><td class="l">'+esc(r.name)+"</td><td>"+fM(r.cur)+"</td><td>"+(r.share*100).toFixed(2)+"%</td><td class=\""+(r.cagr==null?"":r.cagr>0?"up":"down")+"\">"+(r.cagr==null?'<span class="tag">신규 진입</span>':fPct(r.cagr))+"</td><td>"+(r.b3?fM(r.b3):"–")+"</td></tr>"});
-  $("tb-fast").innerHTML=h+"</tbody>";
-
-  // alerts: latest month vs same month last year, 3m vs 3m
-  const al=[];for(const[c,a]of S.agg.byC){const yr=sum(a[m],L-11,L);if(yr<minV*2)continue;
-    const c3=sum(a[m],L-2,L),p3=sum(a[m],L-14,L-12),g=growth(c3,p3);if(g!=null&&Math.abs(g)>=.3)al.push({name:NAMES[c]||c,c3,p3,g,yr})}
-  al.sort((a,b)=>Math.abs(b.g)-Math.abs(a.g));
-  $("h-alert").textContent="최근 3개월("+fmtYM(L-2)+"~"+fmtYM(L)+") 값이 전년 같은 3개월보다 30% 넘게 바뀐 나라입니다. 연간 "+fM(minV*2)+" 이상인 나라만 넣었습니다.";
-  let t='<thead><tr><th class="l">국가</th><th>최근 3개월</th><th>전년 같은 3개월</th><th>증감</th></tr></thead><tbody>';
-  al.slice(0,20).forEach(r=>{t+='<tr><td class="l">'+esc(r.name)+"</td><td>"+fM(r.c3)+"</td><td>"+fM(r.p3)+'</td><td class="'+(r.g>0?"up":"down")+'">'+(r.g>0?"▲ ":"▼ ")+fPct(r.g).replace(/^[+-]/,"")+"</td></tr>"});
-  $("tb-alert").innerHTML=t+(al.length?"":'<tr><td colspan="4" class="l" style="color:var(--muted)">해당 없음</td></tr>')+"</tbody>";
-}
-
-/* ---------- tab: seasonality ---------- */
-function renderSS(){
-  const sel=$("sSel"),ct=countryTable(P()).filter(r=>r.cur.usd>0).sort((a,b)=>b.cur.usd-a.cur.usd);
-  sel.innerHTML='<option value="">전체 시장</option>'+ct.map(r=>'<option value="'+esc(r.c)+'">'+esc(r.name)+"</option>").join("");
-  if(S.sCountry&&ct.some(r=>r.c===S.sCountry))sel.value=S.sCountry;else S.sCountry="";
-  const src=S.sCountry?S.agg.byC.get(S.sCountry):S.agg.tot,arr=src[S.metric];
-  const ys=[];for(let y=Math.max(2000,LY-14);y<=LY;y++)ys.push(y);
-  const data=[];let mx=0;ys.forEach((y,j)=>{for(let mo=1;mo<=12;mo++){const i=mi(y,mo);if(i>L)continue;const v=arr[i];mx=Math.max(mx,v);data.push([mo-1,j,v])}});
-  const o=baseOpt(),months=[...Array(12)].map((_,i)=>i+1+"월");
-  draw("ch-heat",Object.assign(o,{legend:{show:false},grid:{left:56,right:24,top:10,bottom:60},
-    tooltip:{trigger:"item",backgroundColor:css("--surface"),borderColor:css("--border"),textStyle:{color:css("--ink"),fontSize:12},formatter:s=>"<b>"+ys[s.value[1]]+"년 "+(s.value[0]+1)+"월</b><br>"+fM(s.value[2])},
-    xAxis:ax(o,{type:"category",data:months,splitLine:{show:false}}),
-    yAxis:ax(o,{type:"category",data:ys.map(String),splitLine:{show:false}}),
-    visualMap:{min:0,max:mx||1,calculable:false,orient:"horizontal",left:"center",bottom:4,itemHeight:180,itemWidth:10,
-      inRange:{color:[1,2,3,4,5,6,7].map(i=>css("--q"+i))},textStyle:{color:css("--muted"),fontSize:11},formatter:v=>fM(v)},
-    series:[{type:"heatmap",data,itemStyle:{borderColor:css("--surface"),borderWidth:2,borderRadius:3},emphasis:{itemStyle:{borderColor:css("--ink"),borderWidth:1}}}]}));
-
-  const lastFull=LM===12?LY:LY-1,sh=Array(12).fill(0);let n=0;
-  for(let y=lastFull-4;y<=lastFull;y++){const t=sum(arr,mi(y,1),mi(y,12));if(t<=0)continue;n++;for(let mo=0;mo<12;mo++)sh[mo]+=arr[mi(y,mo+1)]/t}
-  const avg=sh.map(v=>n?v/n:0),o2=baseOpt();
-  draw("ch-season",Object.assign(o2,{legend:{show:false},
-    tooltip:Object.assign(o2.tooltip,{axisPointer:{type:"shadow"},formatter:ps=>"<b>"+months[ps[0].dataIndex]+"</b>"+tipRow(css("--s1"),"연간 대비 평균 비중",(ps[0].value*100).toFixed(1)+"%")}),
-    xAxis:ax(o2,{type:"category",data:months,splitLine:{show:false}}),
-    yAxis:ax(o2,{type:"value",axisLabel:{color:css("--muted"),fontSize:11,formatter:v=>(v*100).toFixed(0)+"%"}}),
-    series:[{type:"bar",data:avg,itemStyle:{color:css("--s1"),borderRadius:[4,4,0,0]},barCategoryGap:"30%",
-      markLine:{symbol:"none",silent:true,data:[{yAxis:1/12}],lineStyle:{color:css("--axis"),type:"dashed"},label:{formatter:"균등 8.3%",color:css("--muted"),fontSize:11}}}]}));
-}
-
-/* ---------- wiring ---------- */
-const RENDER={ov:renderOV,rk:renderRK,pr:renderPR,kd:renderKD,op:renderOP,ss:renderSS};
+/* ---------- 화면 전환 ---------- */
+function route(){const h=location.hash.slice(1),m=/^(market|deep|map)\/([A-Z]{2})$/.exec(h);return m?{name:"country",c:m[2],from:m[1]}:{name:["deep","map"].includes(h)?h:"market"}}
+let lastRoute="";
 function render(){
-  const p=P();$("cmpLine").textContent="비교 기간: "+fmtYM(p.s-12)+" ~ "+fmtYM(p.e-12);
-  RENDER[S.tab]();requestAnimationFrame(()=>Object.values(charts).forEach(c=>c.resize()));
+  const v=route(),key=location.hash,y=scrollY,ae=document.activeElement,fk=ae&&ae.dataset&&(ae.dataset.a||ae.dataset.c)?ae:null,
+    fs=fk&&(fk.dataset.a?'[data-a="'+fk.dataset.a+'"]'+(fk.dataset.v!=null?'[data-v="'+fk.dataset.v+'"]':""):'[data-c="'+fk.dataset.c+'"]'+(fk.type==="checkbox"?'[value="'+fk.value+'"]':"")),open=$("pick")&&$("pick").open;
+  charts.forEach(c=>c.dispose());charts=[];[LY,LM]=ymOf(L);document.documentElement.lang=S.lang;
+  $("app").innerHTML=header(v)+(v.name==="market"?market():v.name==="deep"?deep():v.name==="map"?mapView():country(v.c,v.from))+footer();
+  if(open&&$("pick"))$("pick").open=true;
+  if(v.name==="market")marketCharts();else if(v.name==="deep")deepCharts();else if(v.name==="map")mapChart();else countryCharts(v.c);
+  if(key!==lastRoute){lastRoute=key;scrollTo(0,0)}else{scrollTo(0,y);if(fs){const e=document.querySelector(fs);if(e)e.focus({preventScroll:true})}}
 }
-function buildItemPicker(){
-  let h="";KINDS.forEach(k=>{h+='<div class="grp"><label><input type="checkbox" data-k="'+k.id+'"> '+esc(k.name)+"</label></div>";
-    k.codes.forEach(c=>h+='<label style="padding-left:20px"><input type="checkbox" data-c="'+c+'"> '+esc(HSNAME[c])+' <span class="code">'+c+"</span></label>")});
-  h+='<div class="acts"><button type="button" id="selAll">전체 선택</button><button type="button" id="selBottle">병 와인만 (2L 이하·스파클링)</button></div>';
-  $("itemPop").innerHTML=h;syncPicker();
-  $("itemPop").addEventListener("change",e=>{const t=e.target;
-    if(t.dataset.c){t.checked?S.sel.add(t.dataset.c):S.sel.delete(t.dataset.c)}
-    if(t.dataset.k){KINDS.find(k=>k.id===t.dataset.k).codes.forEach(c=>t.checked?S.sel.add(c):S.sel.delete(c))}
-    if(!S.sel.size)HS_LIST.forEach(c=>S.sel.add(c));
-    syncPicker();aggregate();render()});
-  $("selAll").onclick=()=>{HS_LIST.forEach(c=>S.sel.add(c));syncPicker();aggregate();render()};
-  $("selBottle").onclick=()=>{S.sel=new Set(["2204100000","2204211000","2204212000","2204219000"]);syncPicker();aggregate();render()};
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+function act(a,v){
+  if(a==="tab")return go(v);
+  if(a==="country"){const r=route();return go((r.name==="country"?r.from:r.name)+"/"+v)}
+  if(a==="csv")return csv();
+  if(a==="zoom"){const c=echarts.getInstanceByDom($("ch-map"));if(!c)return;const G=c.getOption().geo[0];mapZoom=+v?Math.max(1,Math.min(12,G.zoom*v)):1;return c.setOption({geo:{zoom:mapZoom,...(mapZoom===1?{center:null}:G.center?{}:{center:[8,45]})}})}
+  if(a==="mom"||a==="krw"||a==="rankAll")S[a]=!S[a];
+  else if(a==="cat"){v=v===""||v==null?null:+v;S.cat=S.cat===v?null:v;S.rankAll=false;render();if(S.cat!=null&&innerWidth<=900)$("rankCard").scrollIntoView({block:"start"});return}
+  else if(a==="hsAll"||a==="hsBottle"){S.sel=new Set(a==="hsAll"?HS:BOTTLE_HS);FIL=build(S.sel)}
+  else S[a]=v;
+  render();
 }
-function syncPicker(){
-  document.querySelectorAll("#itemPop input[data-c]").forEach(i=>i.checked=S.sel.has(i.dataset.c));
-  document.querySelectorAll("#itemPop input[data-k]").forEach(i=>{const k=KINDS.find(k=>k.id===i.dataset.k),n=k.codes.filter(c=>S.sel.has(c)).length;i.checked=n===k.codes.length;i.indeterminate=n>0&&n<k.codes.length});
-  $("itemSum").textContent=S.sel.size===HS_LIST.length?"전체 (11개)":S.sel.size+"개 품목 선택";
-}
-document.addEventListener("click",e=>{const d=$("itemPick");if(d.open&&!d.contains(e.target))d.open=false});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)return act(b.dataset.a,b.dataset.v);const d=$("pick");if(d&&d.open&&!d.contains(e.target))d.open=false});
+document.addEventListener("change",e=>{const c=e.target.dataset.c,v=e.target.value;if(!c)return;
+  if(c==="base")L=+v;
+  else if(c==="heat")S.heat=v;
+  else if(c==="hs"){e.target.checked?S.sel.add(v):S.sel.delete(v);if(!S.sel.size)S.sel=new Set(HS);FIL=build(S.sel)}
+  else{const i=fromIso(v),[a,b]=trendRange();if(i==null||i<0||i>LAST)return render();S.ra=c==="ra"?i:a;S.rb=c==="rb"?i:b;
+    if(S.ra>S.rb){const w=b-a;if(c==="ra")S.rb=Math.min(LAST,i+w);else S.ra=Math.max(0,i-w)} // 순서가 뒤집히면 기간 길이를 유지한 채 함께 옮김
+    S.range="custom"}
+  render()});
+addEventListener("hashchange",render);
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>charts.forEach(c=>c.resize()),120)});
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>ALL&&render());
 
+function parseCSV(s){const o=[];let r=[],f="",q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"){r.push(f);o.push(r);r=[];f=""}else if(c!=="\r")f+=c}if(f||r.length){r.push(f);o.push(r)}return o}
 async function init(){
   try{
-    const[csv,meta]=await Promise.all([fetch("data/wine_imports.csv",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),
-      fetch("data/meta.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
-    const rows=parseCSV(csv),hd=rows.shift(),ix=n=>hd.indexOf(n);
-    const iY=ix("ym"),iH=ix("hs10"),iC=ix("cc"),iN=ix("country"),iK=ix("imp_kg"),iU=ix("imp_usd");
-    let maxM=0;
-    for(const r of rows){if(r.length<hd.length)continue;const y=+r[iY].slice(0,4),m=+r[iY].slice(5,7),idx=mi(y,m);
-      ROWS.push({m:idx,h:r[iH],c:r[iC],kg:+r[iK],usd:+r[iU]});NAMES[r[iC]]=r[iN];if(idx>maxM)maxM=idx}
-    L=maxM;M=L+1;[LY,LM]=ymOf(L);
-    $("metaLine").textContent="데이터 "+fmtYM(0)+" ~ "+fmtYM(L)+(meta?" · 마지막 갱신 "+meta.updated:"");
-    const sel=$("period");sel.innerHTML=periods().map(p=>'<option value="'+p.id+'">'+esc(p.label)+"</option>").join("");
-    sel.onchange=()=>{S.period=sel.value;render()};
-    $("metric").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.metric=b.dataset.m;
-      document.querySelectorAll("#metric button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
-    $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.tab=b.dataset.t;
-      document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
-      document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+S.tab));render()});
-    $("cSel").onchange=e=>{S.country=e.target.value;renderCountry()};
-    $("sSel").onchange=e=>{S.sCountry=e.target.value;renderSS()};
-    buildItemPicker();buildRangeSegs();aggregate();$("loading").remove();render();
-    window.addEventListener("resize",()=>Object.values(charts).forEach(c=>c.resize()));
-    matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>render());
-  }catch(err){$("loading").textContent="데이터를 불러오지 못했습니다 ("+err.message+").";}
+    const[txt,meta]=await Promise.all([fetch("data/wine_imports.csv",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch("data/meta.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]);
+    META=meta;const rows=parseCSV(txt),hd=rows.shift(),[iY,iH,iC,iN,iK,iU]=["ym","hs10","cc","country","imp_kg","imp_usd"].map(n=>hd.indexOf(n));
+    for(const r of rows){if(r.length<hd.length||CATOF[r[iH]]===undefined)continue;const m=fromIso(r[iY]);ROWS.push({m,h:r[iH],c:r[iC],kg:+r[iK],usd:+r[iU]});NAMES[r[iC]]=r[iN];if(m>LAST)LAST=m}
+    L=LAST;ALL=build(null);FIL=build(S.sel);render();
+  }catch(e){$("app").innerHTML='<div id="msg">데이터를 불러오지 못했습니다 ('+esc(e.message)+").</div>";return}
+  try{const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW");const j=await r.json();if(j.rates&&j.rates.KRW>0){FX={rate:j.rates.KRW,date:j.date};if(route().name==="market")render()}}catch(e){}
 }
 init();
 </script>
